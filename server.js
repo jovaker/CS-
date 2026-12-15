@@ -1,8 +1,13 @@
-// server.js
+const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
+const path = require('path');
 
-const server = http.createServer();
+const app = express();
+// Раздаем статические файлы (наш index.html и network.js)
+app.use(express.static(path.join(__dirname)));
+
+const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 const rooms = new Map();
@@ -18,19 +23,25 @@ wss.on('connection', (ws) => {
       const room = rooms.get(msg.room);
       room.set(ws.id, ws);
       ws.room = msg.room;
-      ws.isHost = room.size === 1; // Первый вошедший становится хостом
+      ws.isHost = room.size === 1; // Первый вошедший становится Хостом
       
       ws.send(JSON.stringify({ type: 'you-joined', id: ws.id, isHost: ws.isHost }));
       
+      // Уведомляем остальных в комнате о новом игроке
       room.forEach((peer, id) => {
-        if (id !== ws.id) peer.send(JSON.stringify({ type: 'new-peer', peerId: ws.id }));
+        if (id !== ws.id) {
+          peer.send(JSON.stringify({ type: 'new-peer', peerId: ws.id }));
+        }
       });
     }
 
+    // Пробрасываем WebRTC сигналы между пирами
     if (['offer', 'answer', 'ice-candidate'].includes(msg.type)) {
       const room = rooms.get(ws.room);
-      const target = room.get(msg.to);
-      if (target) target.send(JSON.stringify({ ...msg, from: ws.id }));
+      if (room) {
+        const target = room.get(msg.to);
+        if (target) target.send(JSON.stringify({ ...msg, from: ws.id }));
+      }
     }
   });
 
@@ -44,4 +55,8 @@ wss.on('connection', (ws) => {
   });
 });
 
-server.listen(3000, () => console.log('🟢 Signaling server running on ws://localhost:3000'));
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+  console.log(`🟢 Сервер запущен: http://localhost:${PORT}`);
+  console.log(`🟢 Signaling WebSocket: ws://localhost:${PORT}`);
+});
