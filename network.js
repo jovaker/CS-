@@ -1,20 +1,24 @@
-// network.js
 class Network {
   constructor() {
     this.ws = null;
     this.peers = new Map();
-    this.channels = new Map();      // Надёжный (выстрелы, события)
-    this.unreliable = new Map();    // Ненадёжный (позиции, 30 раз/сек)
+    this.channels = new Map();      // Надёжный (события, выстрелы)
+    this.unreliable = new Map();    // Ненадёжный (позиции, как UDP)
     this.isHost = false;
     this.myId = null;
-    this.remotePlayers = new Map(); // id -> { mesh, yaw, pitch, health, team }
+    this.remotePlayers = new Map(); // id -> { mesh, targetPos, targetRot, health }
     this.handlers = {};
   }
 
   connect(roomId, handlers) {
     this.handlers = handlers;
-    this.ws = new WebSocket('ws://localhost:3000');
-    this.ws.onopen = () => this.ws.send(JSON.stringify({ type: 'join', room: roomId }));
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    this.ws = new WebSocket(`${protocol}//${window.location.host}`);
+    
+    this.ws.onopen = () => {
+      console.log('Connected to signaling server');
+      this.ws.send(JSON.stringify({ type: 'join', room: roomId }));
+    };
     this.ws.onmessage = (e) => this._onSignal(JSON.parse(e.data));
   }
 
@@ -22,6 +26,7 @@ class Network {
     if (msg.type === 'you-joined') {
       this.myId = msg.id;
       this.isHost = msg.isHost;
+      console.log(`Joined as: ${this.isHost ? 'HOST' : 'CLIENT'}`);
       this.handlers.onReady?.(this.isHost);
     }
     if (msg.type === 'new-peer' && this.isHost) {
@@ -29,16 +34,19 @@ class Network {
     }
     if (msg.type === 'offer' && !this.peers.has(msg.from)) {
       await this._createPeer(msg.from, false);
-      await this.peers.get(msg.from).setRemoteDescription(msg.offer);
+      await this.peers.get(msg.from).setRemoteDescription(new RTCSessionDescription(msg.offer));
       const answer = await this.peers.get(msg.from).createAnswer();
       await this.peers.get(msg.from).setLocalDescription(answer);
       this._sendSignal({ type: 'answer', to: msg.from, answer });
     }
     if (msg.type === 'answer') {
-      await this.peers.get(msg.from).setRemoteDescription(msg.answer);
+      await this.peers.get(msg.from).setRemoteDescription(new RTCSessionDescription(msg.answer));
     }
-    if (msg.type === 'ice-candidate') {
-      await this.peers.get(msg.from).addIceCandidate(msg.candidate);
+    if (msg.type === 'ice-candidate' && this.peers.has(msg.from)) {
+      await this.peers.get(msg.from).addIceCandidate(new RTCIceCandidate(msg.candidate));
+    }
+    if (msg.type === 'peer-left') {
+      this._removePeer(msg.id);
     }
   }
 
@@ -76,6 +84,15 @@ class Network {
   _setupUnreliable(peerId, ch) {
     this.unreliable.set(peerId, ch);
     ch.onmessage = (e) => this.handlers.onPosition?.(peerId, e.data);
+  }
+
+  _removePeer(peerId) {
+    const p = this.remotePlayers.get(peerId);
+    if (p && p.mesh) p.mesh.scene.remove(p.mesh);
+    this.remotePlayers.delete(peerId);
+    this.peers.delete(peerId);
+    this.channels.delete(peerId);
+    this.unreliable.delete(peerId);
   }
 
   sendReliable(data) {
