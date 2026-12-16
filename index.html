@@ -2999,7 +2999,15 @@ const Game = {
 // ====================================================================
 // МУЛЬТИПЛЕЕР — КОМНАТЫ + ВЫБОР СТОРОНЫ
 // ====================================================================
-const MP = {
+const PEER_CONFIG = {
+  host: 'peerjs-server-vercel-topaz.vercel.app/', // ваш домен Vercel БЕЗ https://
+  port: 443,
+  path: '/',          // именно '/', не '/peerjs'
+  secure: true,
+  key: 'peerjs',
+  debug: 1
+};
+  const MP = {
   peer: null,
   hostConn: null,       // guest: conn to host
   conns: [],            // host: conns from guests
@@ -3032,7 +3040,7 @@ const MP = {
     this.myName = (name || 'Хост').slice(0, 12);
     this.roomCode = this.generateCode();
     const peerId = 'nstrike-' + this.roomCode;
-    this.peer = new window.Peer(peerId, { debug: 1 });
+    this.peer = new window.Peer(peerId, PEER_CONFIG);
     this.peer.on('open', id => {
       this.myPeerId = id;
       this.connected = true;
@@ -3059,7 +3067,7 @@ const MP = {
     this.isHost = false;
     this.myName = (name || 'Гость').slice(0, 12);
     this.roomCode = code.toUpperCase().trim();
-    this.peer = new window.Peer({ debug: 1 });
+    this.peer = new window.Peer(PEER_CONFIG);
     this.peer.on('open', id => {
       this.myPeerId = id;
       const hostId = 'nstrike-' + this.roomCode;
