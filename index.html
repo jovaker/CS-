@@ -626,6 +626,7 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { getMqttRoom } from 'https://cdn.jsdelivr.net/npm/trystero/mqtt/+esm';
 
 const Profile = {
   money: 500, kills: 0, totalDeaths: 0,
@@ -3000,354 +3001,207 @@ const Game = {
 // МУЛЬТИПЛЕЕР — КОМНАТЫ + ВЫБОР СТОРОНЫ
 // ====================================================================
 const MP = {
-  peer: null,
-  hostConn: null,       // guest: conn to host
-  conns: [],            // host: conns from guests
-  isHost: false,
-  connected: false,
-  roomCode: '',
-  myPeerId: '',
-  myName: 'Игрок',
-  myTeam: 'blue',
-  players: new Map(),         // peerId -> { id, name, team, isHost }
-  remotePlayers: new Map(),   // peerId -> THREE + state data
-  lastSendTime: 0,
-  myRespawnId: 0,
-  teamKills: { blue: 0, red: 0 },
-  matchRunning: false,
-  onLobbyUpdate: null,
-  onStart: null,
-  onHostLeft: null,
-
+  tr: null, room: null, act: {},
+  isHost: false, connected: false, roomCode: '',
+  myPeerId: '', myName: 'Игрок', myTeam: 'blue',
+  players: new Map(), remotePlayers: new Map(), trIds: new Map(),
+  lastSendTime: 0, teamKills: { blue: 0, red: 0 }, matchRunning: false,
+  onLobbyUpdate: null, onStart: null, onHostLeft: null,
   generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let s = '';
     for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
     return s;
   },
-
+  genId() { return 'p' + Math.random().toString(36).slice(2, 10); },
+  send(action, extra) {
+    if (!this.connected || !this.act[action]) return;
+    this.act[action][0]({ id: this.myPeerId, ...extra });
+  },
+  setupRoom() {
+    const names = ['hello','lobby','setTeam','teamDenied','start','state','damage','died','killEvent','score'];
+    for (const n of names) this.act[n] = this.room.makeAction(n);
+    const on = (n, fn) => this.act[n][1]((data, trId) => fn(data, trId));
+    on('hello', (d, t) => this.onHello(d, t));
+    on('lobby', (d, t) => this.onLobbyMsg(d, t));
+    on('setTeam', (d, t) => this.onSetTeam(d, t));
+    on('teamDenied', d => { if (d.target === this.myPeerId) { showToast('Команда заполнена (макс. ' + MAX_PER_TEAM + ')'); if (this.onLobbyUpdate) this.onLobbyUpdate(); } });
+    on('start', d => this.onStartMsg(d));
+    on('state', (d, t) => this.onStateMsg(d, t));
+    on('damage', d => this.onDamageMsg(d));
+    on('died', d => this.onDiedMsg(d));
+    on('killEvent', d => this.handleKillEvent(d));
+    on('score', d => this.onScoreMsg(d));
+    this.room.onPeerJoin(t => { if (this.isHost) this.send('lobby'); });
+    this.room.onPeerLeave(t => this.handleDisconnect(t));
+  },
   createRoom(name, cb) {
     this.disconnect();
     this.isHost = true;
     this.myName = (name || 'Хост').slice(0, 12);
     this.roomCode = this.generateCode();
-    const peerId = 'nstrike-' + this.roomCode;
-    this.peer = new window.Peer(peerId, { debug: 1 });
-    this.peer.on('open', id => {
-      this.myPeerId = id;
-      this.connected = true;
-      this.myTeam = 'blue';
-      this.players.set(id, { id, name: this.myName, team: 'blue', isHost: true, kills: 0, deaths: 0 });
-      cb(this.roomCode);
-      this.broadcastLobby();
-    });
-    this.peer.on('error', err => {
-      console.error('MP error:', err);
-      if (err.type === 'unavailable-id') {
-        try { this.peer.destroy(); } catch(e) {}
-        setTimeout(() => this.createRoom(name, cb), 300);
-      } else showToast('Ошибка: ' + err.type);
-    });
-    this.peer.on('connection', conn => {
-      this.conns.push(conn);
-      this.setupConn(conn);
-    });
+    this.myPeerId = this.genId();
+    this.tr = getMqttRoom('neonstrike-v1');
+    this.room = this.tr[0]('nstrike-' + this.roomCode);
+    this.setupRoom();
+    this.connected = true;
+    this.myTeam = 'blue';
+    this.players.set(this.myPeerId, { id: this.myPeerId, name: this.myName, team: 'blue', isHost: true, kills: 0, deaths: 0 });
+    cb(this.roomCode);
+    this.broadcastLobby();
   },
-
   joinRoom(code, name, cb) {
     this.disconnect();
     this.isHost = false;
     this.myName = (name || 'Гость').slice(0, 12);
     this.roomCode = code.toUpperCase().trim();
-    this.peer = new window.Peer({ debug: 1 });
-    this.peer.on('open', id => {
-      this.myPeerId = id;
-      const hostId = 'nstrike-' + this.roomCode;
-      this.hostConn = this.peer.connect(hostId, { reliable: true });
-      this.setupConn(this.hostConn);
-      this.hostConn.on('open', () => {
-        this.connected = true;
-        this.hostConn.send(JSON.stringify({ type: 'hello', name: this.myName }));
-        cb();
-      });
-    });
-    this.peer.on('error', err => {
-      console.error('MP error:', err);
-      showToast('Комната не найдена');
-    });
+    this.myPeerId = this.genId();
+    this.tr = getMqttRoom('neonstrike-v1');
+    this.room = this.tr[0]('nstrike-' + this.roomCode);
+    this.setupRoom();
+    this.connected = true;
+    this.players.set(this.myPeerId, { id: this.myPeerId, name: this.myName, team: 'blue', isHost: false, kills: 0, deaths: 0 });
+    this.send('hello', { name: this.myName });
+    cb();
+    setTimeout(() => {
+      if (this.connected && !this.isHost && this.players.size <= 1) {
+        showToast('Комната не найдена');
+        this.disconnect();
+        if (this.onHostLeft) this.onHostLeft();
+      }
+    }, 6000);
   },
-
-  setupConn(conn) {
-    conn.on('data', data => this.handleMessage(data, conn));
-    conn.on('close', () => this.handleDisconnect(conn));
-  },
-
-  handleDisconnect(conn) {
-    const idx = this.conns.indexOf(conn);
-    if (idx >= 0) this.conns.splice(idx, 1);
-    const peerId = conn.peer;
-    if (this.isHost) {
-      if (this.players.has(peerId)) this.players.delete(peerId);
-      if (this.remotePlayers.has(peerId)) {
-        const rp = this.remotePlayers.get(peerId);
-        if (rp.mesh && rp.mesh.parent) rp.mesh.parent.remove(rp.mesh);
-        this.remotePlayers.delete(peerId);
-      }
-      this.broadcastLobby();
-      showToast('Игрок отключился');
-    } else {
-      // Guest: host disconnected
-      showToast('Хост отключился');
-      this.disconnect();
-      if (this.onHostLeft) this.onHostLeft();
-    }
-  },
-
-  handleMessage(data, conn) {
-    if (data.type === 'hello') {
-      if (!this.isHost) return;
-      const peerId = conn.peer;
-      // Balance
-      let blueC = 0, redC = 0;
-      for (const [, p] of this.players) {
-        if (p.team === 'blue') blueC++; else redC++;
-      }
-      const team = (blueC <= redC) ? 'blue' : 'red';
-      this.players.set(peerId, {
-        id: peerId,
-        name: (data.name || 'Игрок').slice(0, 12),
-        team, isHost: false, kills: 0, deaths: 0
-      });
-      this.broadcastLobby();
-      showToast(data.name + ' присоединился');
-    }
-    else if (data.type === 'lobby') {
-      // Guest receives authoritative lobby state
-      this.players.clear();
-      for (const p of data.players) this.players.set(p.id, p);
-      const me = this.players.get(this.myPeerId);
-      if (me) this.myTeam = me.team;
-      if (this.onLobbyUpdate) this.onLobbyUpdate();
-    }
-    else if (data.type === 'setTeam') {
-      if (!this.isHost) return;
-      const peerId = conn.peer;
-      const p = this.players.get(peerId);
-      if (!p || this.matchRunning) return;
-      if (data.team !== 'blue' && data.team !== 'red') return;
-      if (data.team === p.team) return;
-      let count = 0;
-      for (const [, pp] of this.players) if (pp.team === data.team) count++;
-      if (count >= MAX_PER_TEAM) {
-        conn.send(JSON.stringify({ type: 'teamDenied', team: data.team }));
-        return;
-      }
-      p.team = data.team;
-      this.broadcastLobby();
-    }
-    else if (data.type === 'teamDenied') {
-      showToast('Команда заполнена (макс. ' + MAX_PER_TEAM + ')');
-      if (this.onLobbyUpdate) this.onLobbyUpdate();
-    }
-    else if (data.type === 'start') {
-      // Guest receives match start
-      this.matchRunning = true;
-      const mySpawn = data.spawns[this.myPeerId];
-      const myTeam = data.teams[this.myPeerId];
-      if (myTeam) this.myTeam = myTeam;
-      // Assign teams to remotePlayers map entries
-      for (const [pid, p] of this.players) {
-        if (data.teams[pid]) p.team = data.teams[pid];
-      }
-      if (this.onStart) this.onStart(mySpawn, myTeam);
-    }
-    else if (data.type === 'state') {
-      if (this.isHost) {
-        // Host: relay state to all other guests
-        const msg = JSON.stringify({ ...data, peerId: conn.peer });
-        for (const c of this.conns) if (c !== conn && c.open) c.send(msg);
-      }
-      this.processState(data, conn.peer);
-    }
-    else if (data.type === 'damage') {
-      if (this.isHost) {
-        if (data.targetPeerId === this.myPeerId) {
-          this.applyDamageToSelf(data.amount, data.fromName, data.fromPeerId);
-        } else {
-          const targetConn = this.conns.find(c => c.peer === data.targetPeerId);
-          if (targetConn && targetConn.open) targetConn.send(JSON.stringify(data));
-        }
-      } else {
-        if (data.targetPeerId === this.myPeerId) {
-          this.applyDamageToSelf(data.amount, data.fromName, data.fromPeerId);
-        }
-      }
-    }
-    else if (data.type === 'died') {
-      if (!this.isHost) return;
-      const killer = this.players.get(data.killerId);
-      if (killer) this.teamKills[killer.team]++;
-      this.broadcastKill(data.killerId, data.victimId);
-      this.broadcastScore();
-    }
-    else if (data.type === 'killEvent') {
-      this.handleKillEvent(data);
-    }
-    else if (data.type === 'score') {
-      this.teamKills.blue = data.blue;
-      this.teamKills.red = data.red;
-      if (Game && Game.teamKills) {
-        Game.teamKills.blue = data.blue;
-        Game.teamKills.red = data.red;
-      }
-      Game.updateHUD();
-    }
-  },
-
-  applyDamageToSelf(amount, fromName, fromPeerId) {
-    if (!Game.player || !Game.player.alive) return;
-    if (Aux.god) return;
-    const from = { name: fromName || 'Враг', team: this.myTeam === 'blue' ? 'red' : 'blue', kills: 0 };
-    Game.damagePlayer(amount, from, fromPeerId);
-  },
-
-  broadcastLobby() {
+  onHello(d, t) {
     if (!this.isHost) return;
-    const playersArr = [];
-    for (const [id, p] of this.players) {
-      playersArr.push({ id, name: p.name, team: p.team, isHost: p.isHost, kills: p.kills, deaths: p.deaths });
-    }
-    const msg = JSON.stringify({ type: 'lobby', players: playersArr, hostId: this.myPeerId });
-    for (const c of this.conns) if (c.open) c.send(msg);
+    this.trIds.set(t, d.id);
+    let blueC = 0, redC = 0;
+    for (const [, p] of this.players) { if (p.team === 'blue') blueC++; else redC++; }
+    const team = (blueC <= redC) ? 'blue' : 'red';
+    this.players.set(d.id, { id: d.id, name: (d.name || 'Игрок').slice(0, 12), team, isHost: false, kills: 0, deaths: 0 });
+    this.broadcastLobby();
+    showToast((d.name || 'Игрок') + ' присоединился');
+  },
+  onLobbyMsg(d, t) {
+    if (this.isHost) return;
+    this.trIds.set(t, d.id);
+    this.players.clear();
+    for (const p of d.players) this.players.set(p.id, p);
+    if (!this.players.has(this.myPeerId)) this.players.set(this.myPeerId, { id: this.myPeerId, name: this.myName, team: this.myTeam, isHost: false, kills: 0, deaths: 0 });
+    const me = this.players.get(this.myPeerId);
+    if (me) this.myTeam = me.team;
     if (this.onLobbyUpdate) this.onLobbyUpdate();
   },
-
+  onSetTeam(d, t) {
+    if (!this.isHost || this.matchRunning) return;
+    const p = this.players.get(d.id);
+    if (!p || d.team === p.team) return;
+    let count = 0;
+    for (const [, pp] of this.players) if (pp.team === d.team) count++;
+    if (count >= MAX_PER_TEAM) { this.send('teamDenied', { target: d.id }); return; }
+    p.team = d.team;
+    this.broadcastLobby();
+  },
+  lobbyPayload() {
+    const arr = [];
+    for (const [id, p] of this.players) arr.push({ id, name: p.name, team: p.team, isHost: p.isHost, kills: p.kills, deaths: p.deaths });
+    return { players: arr, hostId: this.myPeerId };
+  },
+  broadcastLobby() {
+    if (!this.isHost) return;
+    this.send('lobby', this.lobbyPayload());
+    if (this.onLobbyUpdate) this.onLobbyUpdate();
+  },
   broadcastScore() {
     if (!this.isHost) return;
     Game.teamKills.blue = this.teamKills.blue;
     Game.teamKills.red = this.teamKills.red;
-    const msg = JSON.stringify({ type: 'score', blue: this.teamKills.blue, red: this.teamKills.red });
-    for (const c of this.conns) if (c.open) c.send(msg);
+    this.send('score', { blue: this.teamKills.blue, red: this.teamKills.red });
     Game.updateHUD();
   },
-
+  onScoreMsg(d) {
+    this.teamKills.blue = d.blue; this.teamKills.red = d.red;
+    if (Game && Game.teamKills) { Game.teamKills.blue = d.blue; Game.teamKills.red = d.red; }
+    Game.updateHUD();
+  },
   broadcastKill(killerId, victimId) {
     if (!this.isHost) return;
-    const k = this.players.get(killerId);
-    const v = this.players.get(victimId);
+    const k = this.players.get(killerId), v = this.players.get(victimId);
     if (!k || !v) return;
-    const data = {
-      type: 'killEvent',
-      killerId, killerName: k.name, killerTeam: k.team,
-      victimId, victimName: v.name, victimTeam: v.team
-    };
-    const msg = JSON.stringify(data);
-    for (const c of this.conns) if (c.open) c.send(msg);
+    const data = { killerId, killerName: k.name, killerTeam: k.team, victimId, victimName: v.name, victimTeam: v.team };
+    this.send('killEvent', data);
     this.handleKillEvent(data);
   },
-
   handleKillEvent(data) {
     Game.addKillFeed(
       { name: data.killerName, team: data.killerTeam, peerId: data.killerId },
       { name: data.victimName, team: data.victimTeam, peerId: data.victimId }
     );
     if (data.killerId === this.myPeerId) {
-      Sound.playKill();
-      Game.stats.kills++;
-      Profile.kills++;
-      Profile.addMoney(50);
-      updateMoneyDisplays();
+      Sound.playKill(); Game.stats.kills++; Profile.kills++;
+      Profile.addMoney(50); updateMoneyDisplays();
     }
   },
-
   changeTeam(team) {
-    if (this.matchRunning) return;
-    if (this.myTeam === team) return;
-    if (team !== 'blue' && team !== 'red') return;
+    if (this.matchRunning || this.myTeam === team) return;
     if (this.isHost) {
       let count = 0;
       for (const [, p] of this.players) if (p.team === team) count++;
       if (count >= MAX_PER_TEAM) { showToast('Команда заполнена'); return; }
       const me = this.players.get(this.myPeerId);
       if (me) { me.team = team; this.myTeam = team; this.broadcastLobby(); }
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify({ type: 'setTeam', team }));
-    }
+    } else this.send('setTeam', { team });
   },
-
   startMatchHost() {
     if (!this.isHost) return;
     if (this.players.size < 2) { showToast('Нужно минимум 2 игрока'); return; }
     this.matchRunning = true;
     this.teamKills = { blue: 0, red: 0 };
     const blueIds = [], redIds = [];
-    for (const [id, p] of this.players) {
-      if (p.team === 'blue') blueIds.push(id); else redIds.push(id);
-    }
-    const blueSpawns = [
-      [34, 0, 0], [34, 0, 3], [34, 0, -3], [32, 0, 5],
-      [32, 0, -5], [30, 0, 0], [32, 0, 2], [32, 0, -2]
-    ];
-    const redSpawns = [
-      [-26, 0, 0], [-26, 0, 3], [-26, 0, -3], [-24, 0, 5],
-      [-24, 0, -5], [-22, 0, 0], [-24, 0, 2], [-24, 0, -2]
-    ];
+    for (const [id, p] of this.players) { if (p.team === 'blue') blueIds.push(id); else redIds.push(id); }
+    const blueSpawns = [[34,0,0],[34,0,3],[34,0,-3],[32,0,5],[32,0,-5],[30,0,0],[32,0,2],[32,0,-2]];
+    const redSpawns = [[-26,0,0],[-26,0,3],[-26,0,-3],[-24,0,5],[-24,0,-5],[-22,0,0],[-24,0,2],[-24,0,-2]];
     const spawns = {}, teams = {};
-    blueIds.forEach((id, i) => {
-      const s = blueSpawns[i % blueSpawns.length];
-      spawns[id] = { x: s[0], y: s[1], z: s[2], yaw: Math.PI / 2 };
-      teams[id] = 'blue';
-    });
-    redIds.forEach((id, i) => {
-      const s = redSpawns[i % redSpawns.length];
-      spawns[id] = { x: s[0], y: s[1], z: s[2], yaw: -Math.PI / 2 };
-      teams[id] = 'red';
-    });
-    const msg = JSON.stringify({ type: 'start', spawns, teams });
-    for (const c of this.conns) if (c.open) c.send(msg);
-    const mySpawn = spawns[this.myPeerId];
-    const myTeam = teams[this.myPeerId];
+    blueIds.forEach((id,i) => { const s = blueSpawns[i % blueSpawns.length]; spawns[id] = { x: s[0], y: s[1], z: s[2], yaw: Math.PI/2 }; teams[id] = 'blue'; });
+    redIds.forEach((id,i) => { const s = redSpawns[i % redSpawns.length]; spawns[id] = { x: s[0], y: s[1], z: s[2], yaw: -Math.PI/2 }; teams[id] = 'red'; });
+    this.send('start', { spawns, teams });
+    if (this.onStart) this.onStart(spawns[this.myPeerId], teams[this.myPeerId]);
+  },
+  onStartMsg(d) {
+    if (this.isHost) return;
+    this.matchRunning = true;
+    const mySpawn = d.spawns[this.myPeerId], myTeam = d.teams[this.myPeerId];
+    if (myTeam) this.myTeam = myTeam;
+    for (const [pid, p] of this.players) if (d.teams[pid]) p.team = d.teams[pid];
     if (this.onStart) this.onStart(mySpawn, myTeam);
   },
-
+  onStateMsg(d, t) {
+    if (d.id === this.myPeerId) return;
+    this.trIds.set(t, d.id);
+    this.processState(d, d.id);
+  },
   processState(data, peerId) {
-    if (peerId === this.myPeerId) return;
     if (!Game.scene) return;
     let rp = this.remotePlayers.get(peerId);
     if (!rp) {
       const pInfo = this.players.get(peerId);
-      const team = pInfo ? pInfo.team : (data.team || 'red');
-      rp = this.createRemotePlayer(peerId, data.name || 'Игрок', team);
+      rp = this.createRemotePlayer(peerId, data.name || 'Игрок', pInfo ? pInfo.team : (data.team || 'red'));
       this.remotePlayers.set(peerId, rp);
-    } else if (rp.mesh && !rp.mesh.parent && Game.scene) {
-      Game.scene.add(rp.mesh);
-    }
+    } else if (rp.mesh && !rp.mesh.parent && Game.scene) Game.scene.add(rp.mesh);
     rp.targetPos.set(data.x, data.y, data.z);
-    rp.targetYaw = data.yaw;
-    rp.targetPitch = data.pitch;
-    rp.hp = data.hp;
-    rp.maxHp = 100;
-    const wasAlive = rp.alive;
-    rp.alive = data.alive;
-    rp.weapon = data.weapon;
+    rp.targetYaw = data.yaw; rp.targetPitch = data.pitch;
+    rp.hp = data.hp; rp.maxHp = 100; rp.alive = data.alive; rp.weapon = data.weapon;
     if (!rp.hasState) {
-      rp.position.copy(rp.targetPos);
-      rp.yaw = rp.targetYaw;
-      rp.mesh.position.copy(rp.position);
-      rp.mesh.rotation.y = rp.yaw;
+      rp.position.copy(rp.targetPos); rp.yaw = rp.targetYaw;
+      rp.mesh.position.copy(rp.position); rp.mesh.rotation.y = rp.yaw;
       rp.hasState = true;
     }
     if (data.respawnId !== undefined && data.respawnId !== rp.respawnId) {
       rp.respawnId = data.respawnId;
-      rp.position.copy(rp.targetPos);
-      rp.yaw = rp.targetYaw;
-      rp.mesh.position.copy(rp.position);
-      rp.mesh.rotation.y = rp.yaw;
+      rp.position.copy(rp.targetPos); rp.yaw = rp.targetYaw;
+      rp.mesh.position.copy(rp.position); rp.mesh.rotation.y = rp.yaw;
       rp.alive = true;
     }
-    // No kill-feed here — killEvent handles it
   },
-
   createRemotePlayer(peerId, name, team) {
     const m = createSpecOpsModel(team);
     m.position.set(0, 0, 0);
@@ -3360,83 +3214,75 @@ const MP = {
     canvas.width = 64; canvas.height = 10;
     const ctx = canvas.getContext('2d');
     const tex = new THREE.CanvasTexture(canvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: tex, depthTest: true, depthWrite: false, transparent: true });
-    const sprite = new THREE.Sprite(spriteMat);
-    sprite.scale.set(1.2, 0.16, 1);
-    sprite.position.y = 2.75;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: true, depthWrite: false, transparent: true }));
+    sprite.scale.set(1.2, 0.16, 1); sprite.position.y = 2.75;
     m.add(sprite);
     if (Game && Game.scene) Game.scene.add(m);
-    return {
-      peerId, name, team,
-      mesh: m,
-      position: new THREE.Vector3(0, 0, 0), targetPos: new THREE.Vector3(0, 0, 0),
+    return { peerId, name, team, mesh: m,
+      position: new THREE.Vector3(0,0,0), targetPos: new THREE.Vector3(0,0,0),
       yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0,
       hp: 100, maxHp: 100, alive: true, weapon: 0, respawnId: 0,
-      hpBar: sprite, hpCtx: ctx, hpTex: tex, hitbox, kills: 0,
-      hasState: false
-    };
+      hpBar: sprite, hpCtx: ctx, hpTex: tex, hitbox, kills: 0, hasState: false };
   },
-
   reattachRemoteMeshes() {
     if (!Game.scene) return;
-    for (const [id, rp] of this.remotePlayers) {
-      if (rp.mesh && !rp.mesh.parent) Game.scene.add(rp.mesh);
-    }
+    for (const [id, rp] of this.remotePlayers) if (rp.mesh && !rp.mesh.parent) Game.scene.add(rp.mesh);
   },
-
   sendState() {
     if (!this.connected || !Game.player) return;
     const p = Game.player;
-    const data = {
-      type: 'state', name: this.myName, team: this.myTeam,
+    this.send('state', {
+      name: this.myName, team: this.myTeam,
       x: p.position.x, y: p.position.y, z: p.position.z,
       yaw: p.yaw, pitch: p.pitch,
       hp: p.health, alive: p.alive,
-      weapon: Game.currentWeapon,
-      respawnId: Game.myRespawnId
-    };
-    if (this.isHost) {
-      const msg = JSON.stringify({ ...data, peerId: this.myPeerId });
-      for (const c of this.conns) if (c.open) c.send(msg);
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify(data));
-    }
+      weapon: Game.currentWeapon, respawnId: Game.myRespawnId
+    });
   },
-
   sendDamage(targetPeerId, amount, headshot) {
     if (!this.connected) return;
-    const data = {
-      type: 'damage', targetPeerId, amount, headshot,
-      fromName: this.myName, fromPeerId: this.myPeerId
-    };
-    if (this.isHost) {
-      const targetConn = this.conns.find(c => c.peer === targetPeerId);
-      if (targetConn && targetConn.open) targetConn.send(JSON.stringify(data));
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify(data));
-    }
+    this.send('damage', { targetPeerId, amount, headshot, fromName: this.myName });
   },
-
+  onDamageMsg(d) {
+    if (d.targetPeerId !== this.myPeerId) return;
+    this.applyDamageToSelf(d.amount, d.fromName, d.id);
+  },
+  applyDamageToSelf(amount, fromName, fromPeerId) {
+    if (!Game.player || !Game.player.alive || Aux.god) return;
+    const from = { name: fromName || 'Враг', team: this.myTeam === 'blue' ? 'red' : 'blue', kills: 0 };
+    Game.damagePlayer(amount, from, fromPeerId);
+  },
   sendDied(killerPeerId, killerName) {
     if (!this.connected) return;
-    const data = { type: 'died', killerId: killerPeerId, killerName, victimId: this.myPeerId };
-    if (this.isHost) {
-      const killer = this.players.get(killerPeerId);
-      if (killer) this.teamKills[killer.team]++;
-      this.broadcastKill(killerPeerId, this.myPeerId);
-      this.broadcastScore();
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify(data));
-    }
+    this.send('died', { killerId: killerPeerId, killerName });
   },
-
+  onDiedMsg(d) {
+    if (!this.isHost) return;
+    const killer = this.players.get(d.killerId);
+    if (killer) this.teamKills[killer.team]++;
+    this.broadcastKill(d.killerId, d.id);
+    this.broadcastScore();
+  },
+  handleDisconnect(trId) {
+    const myId = this.trIds.get(trId);
+    this.trIds.delete(trId);
+    if (!myId) return;
+    const p = this.players.get(myId);
+    const wasHost = p && p.isHost;
+    this.players.delete(myId);
+    if (this.remotePlayers.has(myId)) {
+      const rp = this.remotePlayers.get(myId);
+      if (rp.mesh && rp.mesh.parent) rp.mesh.parent.remove(rp.mesh);
+      this.remotePlayers.delete(myId);
+    }
+    if (this.isHost) { this.broadcastLobby(); showToast('Игрок отключился'); }
+    else if (wasHost) { showToast('Хост отключился'); this.disconnect(); if (this.onHostLeft) this.onHostLeft(); }
+    else if (this.onLobbyUpdate) this.onLobbyUpdate();
+  },
   update(dt) {
     if (!this.connected || !this.matchRunning) return;
     const now = performance.now();
-    if (now - this.lastSendTime > 50) {
-      this.lastSendTime = now;
-      this.sendState();
-    }
+    if (now - this.lastSendTime > 50) { this.lastSendTime = now; this.sendState(); }
     for (const [id, rp] of this.remotePlayers) {
       const lf = Math.min(1, dt * 14);
       rp.position.lerp(rp.targetPos, lf);
@@ -3459,29 +3305,18 @@ const MP = {
       }
     }
   },
-
   disconnect() {
-    try { if (this.peer) this.peer.destroy(); } catch(e) {}
-    this.peer = null;
-    this.hostConn = null;
-    this.conns = [];
-    this.isHost = false;
-    this.connected = false;
-    this.roomCode = '';
-    this.myPeerId = '';
-    this.myTeam = 'blue';
-    this.matchRunning = false;
+    try { if (this.room) this.room.leave(); } catch(e) {}
+    try { if (this.tr && this.tr[3]) this.tr[3](); } catch(e) {}
+    this.tr = null; this.room = null; this.act = {};
+    this.isHost = false; this.connected = false; this.roomCode = '';
+    this.myPeerId = ''; this.myTeam = 'blue'; this.matchRunning = false;
     this.teamKills = { blue: 0, red: 0 };
-    this.players.clear();
-    for (const [id, rp] of this.remotePlayers) {
-      if (rp.mesh && rp.mesh.parent) rp.mesh.parent.remove(rp.mesh);
-    }
+    this.trIds.clear(); this.players.clear();
+    for (const [id, rp] of this.remotePlayers) { if (rp.mesh && rp.mesh.parent) rp.mesh.parent.remove(rp.mesh); }
     this.remotePlayers.clear();
   }
 };
-
-// ====================================================================
-// MP UI
 // ====================================================================
 function updateMPLobbyUI() {
   const blueList = document.getElementById('mpBlueList');
