@@ -1,0 +1,19 @@
+{
+  "name": "neon-strike-peer",
+  "version": "1.0.0",
+  "description": "PeerServer для мультиплеера NEON STRIKE",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "peer": "^1.0.2",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
