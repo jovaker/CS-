@@ -2,12 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>NEON STRIKE — 3D FPS</title>
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',Arial,sans-serif;color:#fff;user-select:none}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 #gameCanvas{position:fixed;inset:0;display:block;z-index:0}
 .hidden{display:none!important}
 button{font-family:inherit}
@@ -163,14 +162,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 #promoInput{width:100%;padding:12px 14px;border-radius:10px;border:2px solid rgba(46,134,255,0.5);background:rgba(255,255,255,0.07);color:#fff;font-size:15px;font-weight:700;letter-spacing:1.5px;text-align:center;outline:none}
 #promoInput:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.45)}
 
-#mpCodeInput{width:170px;padding:12px;border-radius:10px;border:2px solid rgba(46,134,255,0.5);background:rgba(255,255,255,0.07);color:#fff;font-size:16px;font-weight:900;letter-spacing:3px;text-align:center;text-transform:uppercase;outline:none}
-#mpCodeInput:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.45)}
-#mpNameInput{width:220px;padding:12px;border-radius:10px;border:2px solid rgba(46,134,255,0.5);background:rgba(255,255,255,0.07);color:#fff;font-size:15px;font-weight:700;text-align:center;outline:none}
-#mpNameInput:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.45)}
-.mp-player-item{display:block;padding:6px 10px;margin:4px 0;border-radius:6px;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);font-weight:800;font-size:11.5px;text-align:center;color:#c8d4e8}
-.mp-player-item.host{border-color:#FFD700;color:#FFD700;background:rgba(255,215,0,0.08)}
-.mp-player-item.me{border-color:#00ff88;background:rgba(0,255,136,0.08);color:#00ff88}
-
 #secretPanel{position:fixed;top:12px;right:12px;bottom:12px;width:344px;z-index:95;background:rgba(7,11,19,0.97);border:2px solid rgba(255,70,70,0.55);border-radius:14px;box-shadow:0 0 44px rgba(255,40,40,0.28);display:flex;flex-direction:column;backdrop-filter:blur(16px)}
 .sp-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.1);font-weight:900;letter-spacing:2px;font-size:12px;color:#ff8a8a}
 .sp-x{background:none;border:none;color:#fff;font-size:17px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:6px}
@@ -288,6 +279,51 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 .warmup-box .wt{font-size:30px;font-weight:900;color:#FFD700;letter-spacing:6px;text-shadow:0 0 20px rgba(255,215,0,0.6)}
 .warmup-box .ws{font-size:13px;color:#9bb0d0;letter-spacing:3px;margin-top:8px}
 .warmup-box .wc{font-size:44px;font-weight:900;color:#fff;margin-top:10px}
+
+/* ============ ТАЧ-УПРАВЛЕНИЕ ============ */
+#touchControls{position:fixed;inset:0;z-index:20;pointer-events:none}
+#touchControls > *{pointer-events:auto}
+#joyBase{position:absolute;left:24px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(10,20,35,0.42);border:2px solid rgba(255,255,255,0.22);touch-action:none;box-shadow:0 0 22px rgba(0,0,0,0.45)}
+#joyBase.active{border-color:var(--accent);box-shadow:0 0 22px rgba(46,134,255,0.55)}
+#joyStick{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fc4ff,#2E86FF 70%,#1a3f80);border:2px solid rgba(255,255,255,0.5);box-shadow:0 4px 12px rgba(0,0,0,0.55);pointer-events:none;transition:transform 0.05s linear}
+#touchButtons{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:8px;align-items:end;justify-items:end}
+.tbtn{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,0.28);background:rgba(15,25,45,0.62);color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;touch-action:none;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.5);transition:transform 0.06s ease}
+.tbtn:active,.tbtn.pressed{background:rgba(46,134,255,0.55);border-color:var(--accent);transform:scale(0.94);box-shadow:0 0 20px rgba(46,134,255,0.7)}
+.tbtn.fire{width:78px;height:78px;grid-column:3;grid-row:2 / span 2;font-size:34px;background:rgba(180,30,30,0.62);border-color:rgba(255,90,90,0.6)}
+.tbtn.fire:active,.tbtn.fire.pressed{background:rgba(255,59,59,0.7);border-color:#FF3B3B;box-shadow:0 0 26px rgba(255,59,59,0.85)}
+.tbtn.ads{grid-column:2;grid-row:2;font-size:22px}
+.tbtn.jump{grid-column:2;grid-row:1;font-size:22px}
+.tbtn.crouch{grid-column:1;grid-row:2;font-size:20px}
+.tbtn.reload{grid-column:1;grid-row:3;font-size:22px}
+.tbtn.weapon{grid-column:2;grid-row:3;font-size:20px}
+.tbtn.buy{grid-column:1;grid-row:1;font-size:20px;border-color:rgba(255,215,0,0.55)}
+
+/* Компактный HUD для телефона */
+body.touch .hud-top{top:8px;gap:8px;transform:translateX(-50%) scale(0.85);transform-origin:top center}
+body.touch #minimap{width:120px;height:120px;top:10px;left:10px}
+body.touch .hud-bottom-left{bottom:174px;left:18px}
+body.touch .hp-bar{width:170px;height:20px}
+body.touch .hud-bottom-right{bottom:174px;right:18px;padding:6px 10px}
+body.touch .ammo-current{font-size:28px}
+body.touch .ammo-reserve{font-size:14px}
+body.touch .weapon-name{font-size:10px}
+body.touch .weapon-slots{display:none}
+body.touch #killfeed{top:10px;right:10px}
+body.touch .kill-entry{font-size:10px;padding:3px 8px}
+body.touch .screen{padding:0;padding-top:0}
+body.touch .settings-content,body.touch .controls-content,body.touch .buy-content,body.touch .modal-content,body.touch .cases-content,body.touch .mode-content,body.touch .inv-content{min-width:auto;width:92vw;max-width:640px;padding:18px 16px;max-height:92vh;overflow-y:auto}
+body.touch .inv-grid,body.touch .cases-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+body.touch .buy-grid{grid-template-columns:repeat(2,1fr)}
+body.touch .btn{min-width:140px;padding:10px 16px;font-size:12px;letter-spacing:2px}
+body.touch #sidebar,body.touch #rightPanel{display:none!important}
+body.touch #profileBox{display:none!important}
+body.touch .screen{padding:0!important}
+body.touch #scoreboard{min-width:auto;width:92vw;padding:16px 14px}
+body.touch .end-title{font-size:44px;letter-spacing:4px}
+body.touch .end-stats{gap:10px;margin:18px 0 22px}
+body.touch .stat-box{padding:12px 10px}
+body.touch .stat-value{font-size:24px}
+body.touch .settings-buttons .btn,body.touch .buy-buttons .btn,body.touch .cases-buttons .btn,body.touch .controls-buttons .btn,body.touch .inv-buttons .btn,body.touch .mode-buttons .btn{min-width:110px}
 </style>
 </head>
 <body>
@@ -296,7 +332,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 <div id="sidebar">
   <div class="sidebar-logo" id="sbLogo">NS</div>
   <button class="sidebar-btn active" id="sbPlay">▶<span class="sb-tip">Игра</span></button>
-  <button class="sidebar-btn" id="sbMP">🌐<span class="sb-tip">Мультиплеер</span></button>
   <button class="sidebar-btn" id="sbCases">📦<span class="sb-tip">Кейсы</span></button>
   <button class="sidebar-btn" id="sbInv">🎒<span class="sb-tip">Инвентарь и магазин</span></button>
   <button class="sidebar-btn" id="sbTheme">🌓<span class="sb-tip">Настройки темы</span></button>
@@ -349,7 +384,7 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 <div id="settingsScreen" class="screen hidden">
   <div class="settings-content">
     <h2>НАСТРОЙКИ</h2>
-    <div class="setting-row"><label>Чувствительность мыши</label><input type="range" id="setSensitivity" min="0.2" max="3" step="0.1" value="1"><span class="val" id="valSensitivity">1.0</span></div>
+    <div class="setting-row"><label>Чувствительность</label><input type="range" id="setSensitivity" min="0.2" max="3" step="0.1" value="1"><span class="val" id="valSensitivity">1.0</span></div>
     <div class="setting-row"><label>Громкость звука</label><input type="range" id="setVolume" min="0" max="1" step="0.05" value="0.5"><span class="val" id="valVolume">50%</span></div>
     <div class="setting-row"><label>Поле зрения (FOV)</label><input type="range" id="setFov" min="60" max="110" step="1" value="80"><span class="val" id="valFov">80°</span></div>
     <div class="setting-row"><label>Качество графики</label>
@@ -386,19 +421,28 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 <div id="controlsScreen" class="screen hidden">
   <div class="controls-content">
     <h2>УПРАВЛЕНИЕ</h2>
-    <div class="control-row"><span class="desc">Движение</span><span class="key">W A S D</span></div>
-    <div class="control-row"><span class="desc">Обзор</span><span class="key">Мышь</span></div>
-    <div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">ЛКМ</span></div>
-    <div class="control-row"><span class="desc">Прицеливание</span><span class="key">ПКМ</span></div>
-    <div class="control-row"><span class="desc">Перезарядка</span><span class="key">R</span></div>
-    <div class="control-row"><span class="desc">Пистолет · ПП · Автомат · Дробовик</span><span class="key">1 - 4</span></div>
-    <div class="control-row"><span class="desc">Снайперка · Пулемёт · Такт. винтовка</span><span class="key">5 - 7</span></div>
-    <div class="control-row"><span class="desc">Ножи из кейсов (8-0, K)</span><span class="key">8 9 0 K</span></div>
-    <div class="control-row"><span class="desc">Бег</span><span class="key">Shift</span></div>
-    <div class="control-row"><span class="desc">Прыжок</span><span class="key">Space</span></div>
-    <div class="control-row"><span class="desc">Присед</span><span class="key">C / Ctrl</span></div>
-    <div class="control-row"><span class="desc">Закуп оружия и снаряжения</span><span class="key">B</span></div>
-    <div class="control-row"><span class="desc">Таблица счёта</span><span class="key">Tab</span></div>
+    <div id="controlsPC">
+      <div class="control-row"><span class="desc">Движение</span><span class="key">W A S D</span></div>
+      <div class="control-row"><span class="desc">Обзор</span><span class="key">Мышь</span></div>
+      <div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">ЛКМ</span></div>
+      <div class="control-row"><span class="desc">Прицеливание</span><span class="key">ПКМ</span></div>
+      <div class="control-row"><span class="desc">Перезарядка</span><span class="key">R</span></div>
+      <div class="control-row"><span class="desc">Смена оружия</span><span class="key">1 - 7 / 8-0 K</span></div>
+      <div class="control-row"><span class="desc">Бег / Прыжок / Присед</span><span class="key">Shift · Space · C</span></div>
+      <div class="control-row"><span class="desc">Закуп</span><span class="key">B</span></div>
+      <div class="control-row"><span class="desc">Таблица счёта</span><span class="key">Tab</span></div>
+    </div>
+    <div id="controlsTouch" class="hidden">
+      <div class="control-row"><span class="desc">Движение</span><span class="key">Левый джойстик</span></div>
+      <div class="control-row"><span class="desc">Обзор</span><span class="key">Свайп по экрану</span></div>
+      <div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">🔫</span></div>
+      <div class="control-row"><span class="desc">Прицеливание</span><span class="key">🎯</span></div>
+      <div class="control-row"><span class="desc">Прыжок</span><span class="key">⬆</span></div>
+      <div class="control-row"><span class="desc">Присед</span><span class="key">🧎</span></div>
+      <div class="control-row"><span class="desc">Перезарядка</span><span class="key">🔄</span></div>
+      <div class="control-row"><span class="desc">Смена оружия</span><span class="key">🔫➡</span></div>
+      <div class="control-row"><span class="desc">Закуп</span><span class="key">🛒</span></div>
+    </div>
     <div class="controls-buttons"><button class="btn" id="btnControlsBack">Назад</button></div>
   </div>
 </div>
@@ -407,7 +451,7 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
   <div class="buy-content">
     <h2>ЗАКУП <span style="color:#FFD700;font-size:17px;letter-spacing:2px">$<span id="buyMoney">500</span></span></h2>
     <div id="buyContainer"></div>
-    <div class="buy-buttons"><button class="btn" id="btnBuyClose">Закрыть (B)</button></div>
+    <div class="buy-buttons"><button class="btn" id="btnBuyClose">Закрыть</button></div>
   </div>
 </div>
 
@@ -416,56 +460,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
     <h2>ВЫБОР РЕЖИМА</h2>
     <div class="mode-grid" id="modeGrid"></div>
     <div class="mode-buttons"><button class="btn" id="btnModeClose">Закрыть</button></div>
-  </div>
-</div>
-
-<div id="mpScreen" class="screen hidden" style="z-index:70">
-  <div class="mode-content">
-    <h2>МУЛЬТИПЛЕЕР</h2>
-    <div id="mpWelcome">
-      <div style="text-align:center;margin-bottom:14px">
-        <div style="font-size:11px;color:#9bb0d0;letter-spacing:2px;margin-bottom:6px">ВАШЕ ИМЯ</div>
-        <input id="mpNameInput" placeholder="Игрок" maxlength="12" value="Игрок">
-      </div>
-      <div style="display:flex;justify-content:center;margin-bottom:14px">
-        <button class="btn primary" id="mpCreateBtn">СОЗДАТЬ КОМНАТУ</button>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:center;align-items:center">
-        <input id="mpCodeInput" placeholder="КОД" maxlength="6">
-        <button class="btn" id="mpJoinBtn">ВОЙТИ</button>
-      </div>
-    </div>
-    <div id="mpLobby" class="hidden">
-      <div style="text-align:center;margin-bottom:14px">
-        <div style="font-size:11px;color:#9bb0d0;letter-spacing:2px;margin-bottom:4px">КОД КОМНАТЫ</div>
-        <div id="mpRoomCode" style="font-size:40px;font-weight:900;letter-spacing:8px;color:#FFD700;text-shadow:0 0 22px rgba(255,215,0,0.6);line-height:1"></div>
-        <div style="font-size:11px;color:#9bb0d0;margin-top:6px">Передай код другу — он введёт его на экране мультиплеера</div>
-      </div>
-      <div style="display:flex;gap:12px;margin-bottom:14px">
-        <div style="flex:1;padding:12px;border-radius:12px;background:rgba(46,134,255,0.13);border:2px solid rgba(46,134,255,0.55);min-height:140px">
-          <div style="text-align:center;font-size:12px;font-weight:900;letter-spacing:2px;color:#2E86FF;margin-bottom:8px">СИНИЕ</div>
-          <div id="mpBlueList"></div>
-        </div>
-        <div style="flex:1;padding:12px;border-radius:12px;background:rgba(255,59,59,0.13);border:2px solid rgba(255,59,59,0.55);min-height:140px">
-          <div style="text-align:center;font-size:12px;font-weight:900;letter-spacing:2px;color:#FF3B3B;margin-bottom:8px">КРАСНЫЕ</div>
-          <div id="mpRedList"></div>
-        </div>
-      </div>
-      <div style="text-align:center;margin-bottom:12px">
-        <div style="font-size:11px;color:#9bb0d0;margin-bottom:6px;letter-spacing:2px">ВЫБЕРИТЕ СТОРОНУ</div>
-        <div style="display:flex;gap:8px;justify-content:center">
-          <button class="btn" id="mpPickBlue" style="min-width:150px">🔵 СИНИЕ</button>
-          <button class="btn" id="mpPickRed" style="min-width:150px">🔴 КРАСНЫЕ</button>
-        </div>
-      </div>
-      <div id="mpLobbyStatus" style="text-align:center;font-size:12px;color:#8aa4c8;margin-bottom:12px;letter-spacing:0.5px"></div>
-      <div style="display:flex;gap:10px;justify-content:center">
-        <button class="btn primary" id="mpStartBtn">НАЧАТЬ МАТЧ</button>
-      </div>
-    </div>
-    <div class="modal-buttons">
-      <button class="btn" id="mpCloseBtn">Назад</button>
-    </div>
   </div>
 </div>
 
@@ -586,6 +580,19 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
   <div id="hitmarker"></div>
 </div>
 
+<div id="touchControls" class="hidden">
+  <div id="joyBase"><div id="joyStick"></div></div>
+  <div id="touchButtons">
+    <button class="tbtn buy" id="tbBuy">🛒</button>
+    <button class="tbtn jump" id="tbJump">⬆</button>
+    <button class="tbtn crouch" id="tbCrouch">🧎</button>
+    <button class="tbtn ads" id="tbADS">🎯</button>
+    <button class="tbtn reload" id="tbReload">🔄</button>
+    <button class="tbtn weapon" id="tbWeapon">🔫➡</button>
+    <button class="tbtn fire" id="tbFire">🔫</button>
+  </div>
+</div>
+
 <div id="hintOverlay" class="hidden">
   <div class="hint-box">Нажмите по экрану, чтобы захватить мышь<small>WASD — ход · Space — прыжок · C — присед · ЛКМ — огонь/удар · B — закуп · 1-7 оружие · 8-0/K ножи</small></div>
 </div>
@@ -626,6 +633,9 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+if (IS_TOUCH) document.body.classList.add('touch');
 
 const Profile = {
   money: 500, kills: 0, totalDeaths: 0,
@@ -1868,13 +1878,6 @@ class BombSite {
       const d = b.position.distanceTo(this.position);
       if (d < this.radius) { if (b.team === 'blue') blue++; else red++; }
     }
-    if (MP.connected && MP.matchRunning) {
-      for (const [id, rp] of MP.remotePlayers) {
-        if (!rp.alive) continue;
-        const d = rp.position.distanceTo(this.position);
-        if (d < this.radius) { if (rp.team === 'blue') blue++; else red++; }
-      }
-    }
     if (this.owner === 'blue') {
       if (red > 0 && blue === 0) {
         this.capturingTeam = 'red'; this.captureProgress += dt * 16 * red;
@@ -2019,16 +2022,13 @@ function showToast(text) {
   toastTimeout = setTimeout(() => el.classList.remove('show'), 1700);
 }
 
-const MAX_PER_TEAM = 4;
-
 const Game = {
   state: 'menu', phase: 'idle',
   scene: null, camera: null, worldGroup: null,
   player: null, bots: [], points: [],
   scores: { blue: 0, red: 0 },
   teamKills: { blue: 0, red: 0 },
-  mode: 'tdm', mpMode: false,
-  mpTeam: null, mpSpawn: null,
+  mode: 'tdm',
   killLimit: 30, targetScore: 400,
   matchTime: 0, matchLimit: 420,
   warmupTime: 3,
@@ -2043,13 +2043,13 @@ const Game = {
   matchActive: false, crouching: false,
   crouchHeight: 1.1, standHeight: 1.8, camHeight: 1.6,
   armor: 0, maxArmor: 100, damageBoost: 0, lifesteal: 0,
-  minimapTimer: 0, heavyMove: false, myRespawnId: 0,
+  minimapTimer: 0, heavyMove: false,
 
   init() {
     renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gameCanvas'), antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.shadowMap.enabled = Settings.quality !== 'low';
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_TOUCH ? 1.2 : 1.5));
+    renderer.shadowMap.enabled = Settings.quality !== 'low' && !IS_TOUCH;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -2237,7 +2237,7 @@ const Game = {
     this.scene.add(new THREE.AmbientLight(0x607080, 0.55));
     const dir = new THREE.DirectionalLight(0xfff4e0, 1.45);
     dir.position.set(30, 45, 20);
-    if (Settings.quality !== 'low') {
+    if (Settings.quality !== 'low' && !IS_TOUCH) {
       dir.castShadow = true;
       const sz = Settings.quality === 'high' ? 2048 : 1024;
       dir.shadow.mapSize.set(sz, sz);
@@ -2249,7 +2249,7 @@ const Game = {
     const fill = new THREE.DirectionalLight(0x99bbff, 0.45);
     fill.position.set(-20, 15, -30); this.scene.add(fill);
     this.buildMap();
-    this.particlePool = new ParticlePool(this.scene, 120);
+    this.particlePool = new ParticlePool(this.scene, IS_TOUCH ? 80 : 120);
     this.blueSpawn = new THREE.Vector3(34, 0, 0);
     this.redSpawn = new THREE.Vector3(-26, 0, 0);
     this.points = [
@@ -2269,29 +2269,21 @@ const Game = {
     };
     this.setupWeapons();
     this.bots = [];
-    const isMP = this.mpMode && MP.connected;
-    if (isMP) {
-      this.player.team = this.mpTeam || 'blue';
-      const sp = this.mpSpawn || { x: (this.mpTeam === 'red' ? -26 : 34), y: 0, z: 0, yaw: (this.mpTeam === 'red' ? -Math.PI / 2 : Math.PI / 2) };
-      this.player.position.set(sp.x, sp.y, sp.z);
-      this.player.yaw = sp.yaw || Math.PI / 2;
-    } else {
-      const blueSetup = [
-        [new THREE.Vector3(29, 0, 5), this.points[0]],
-        [new THREE.Vector3(29, 0, -5), this.points[1]],
-        [new THREE.Vector3(26, 0, 7), this.points[2]],
-        [new THREE.Vector3(26, 0, -7), this.points[1]]
-      ];
-      const redSetup = [
-        [new THREE.Vector3(-21, 0, 5), this.points[1]],
-        [new THREE.Vector3(-21, 0, -5), this.points[0]],
-        [new THREE.Vector3(-24, 0, 9), this.points[2]],
-        [new THREE.Vector3(-24, 0, -9), this.points[0]],
-        [new THREE.Vector3(-18, 0, 0), this.points[1]]
-      ];
-      for (const [sp, pt] of blueSetup) this.bots.push(new Bot('blue', sp, pt));
-      for (const [sp, pt] of redSetup) this.bots.push(new Bot('red', sp, pt));
-    }
+    const blueSetup = [
+      [new THREE.Vector3(29, 0, 5), this.points[0]],
+      [new THREE.Vector3(29, 0, -5), this.points[1]],
+      [new THREE.Vector3(26, 0, 7), this.points[2]],
+      [new THREE.Vector3(26, 0, -7), this.points[1]]
+    ];
+    const redSetup = [
+      [new THREE.Vector3(-21, 0, 5), this.points[1]],
+      [new THREE.Vector3(-21, 0, -5), this.points[0]],
+      [new THREE.Vector3(-24, 0, 9), this.points[2]],
+      [new THREE.Vector3(-24, 0, -9), this.points[0]],
+      [new THREE.Vector3(-18, 0, 0), this.points[1]]
+    ];
+    for (const [sp, pt] of blueSetup) this.bots.push(new Bot('blue', sp, pt));
+    for (const [sp, pt] of redSetup) this.bots.push(new Bot('red', sp, pt));
     this.scores = { blue: 0, red: 0 };
     this.teamKills = { blue: 0, red: 0 };
     this.matchTime = 0;
@@ -2306,7 +2298,6 @@ const Game = {
     this.meleeAnim = 0;
     this.flipAnim = 0;
     this.heavyMove = false;
-    this.myRespawnId = 0;
     jumpBuffer = 0;
   },
 
@@ -2363,6 +2354,16 @@ const Game = {
     this.updateHUD();
   },
 
+  nextWeapon() {
+    for (let i = 1; i <= this.weapons.length; i++) {
+      const idx = (this.currentWeapon + i) % this.weapons.length;
+      if (this.isWeaponUnlocked(this.weapons[idx].def)) {
+        this.switchWeapon(idx);
+        return;
+      }
+    }
+  },
+
   startMatch() {
     if (this.scene) {
       this.scene.traverse(o => {
@@ -2385,11 +2386,13 @@ const Game = {
     document.getElementById('warmupOverlay').classList.remove('hidden');
     document.getElementById('warmupTimer').textContent = '3';
     document.getElementById('hintOverlay').classList.add('hidden');
-    document.getElementById('pointsStatus').style.display = (this.mode === 'tdm' && !(this.mpMode && MP.connected)) ? 'none' : 'flex';
-    document.getElementById('modeHud').textContent = this.mpMode && MP.connected ? 'MP TDM' : (this.mode === 'tdm' ? 'TDM' : 'DOM');
+    document.getElementById('pointsStatus').style.display = this.mode === 'tdm' ? 'none' : 'flex';
+    document.getElementById('modeHud').textContent = this.mode === 'tdm' ? 'TDM' : 'DOM';
+    if (IS_TOUCH) {
+      document.getElementById('touchControls').classList.remove('hidden');
+      pointerLocked = true; // Виртуально "захвачено" для тач-режима
+    }
     this.updateHUD();
-    // Recreate remote player meshes in new scene
-    if (this.mpMode && MP.connected) MP.reattachRemoteMeshes();
   },
 
   update(dt) {
@@ -2400,7 +2403,8 @@ const Game = {
       if (this.warmupTime <= 0) {
         this.phase = 'playing';
         document.getElementById('warmupOverlay').classList.add('hidden');
-        if (!pointerLocked && document.getElementById('secretPanel').classList.contains('hidden')) document.getElementById('hintOverlay').classList.remove('hidden');
+        if (!IS_TOUCH && !pointerLocked && document.getElementById('secretPanel').classList.contains('hidden'))
+          document.getElementById('hintOverlay').classList.remove('hidden');
       }
     } else if (this.phase === 'playing') {
       this.matchTime += dt;
@@ -2431,7 +2435,6 @@ const Game = {
     ch.classList.toggle('scope', adsHeld && !!curDef.scoped);
     this.updateWeaponAnimations(dt);
     for (let i = 0; i < this.bots.length; i++) this.bots[i].update(dt);
-    if (MP.connected && MP.matchRunning) MP.update(dt);
     for (let i = 0; i < this.points.length; i++) this.points[i].update(dt);
     updateTracers(dt);
     if (this.particlePool) this.particlePool.update(dt);
@@ -2534,17 +2537,11 @@ const Game = {
   respawnPlayer() {
     this.player.alive = true;
     this.player.health = this.player.maxHealth;
-    this.myRespawnId++;
     this.armor = 0;
-    if (this.mpMode && MP.connected && this.mpSpawn) {
-      this.player.position.set(this.mpSpawn.x, this.mpSpawn.y, this.mpSpawn.z);
-      this.player.yaw = this.mpSpawn.yaw || Math.PI / 2;
-    } else {
-      this.player.position.copy(this.blueSpawn);
-      this.player.position.x += (Math.random() - 0.5) * 3;
-      this.player.position.z += (Math.random() - 0.5) * 4;
-      this.player.yaw = Math.PI / 2;
-    }
+    this.player.position.copy(this.blueSpawn);
+    this.player.position.x += (Math.random() - 0.5) * 3;
+    this.player.position.z += (Math.random() - 0.5) * 4;
+    this.player.yaw = Math.PI / 2;
     this.player.pitch = 0;
     this.player.velocity.set(0, 0, 0);
     this.crouching = false;
@@ -2634,15 +2631,11 @@ const Game = {
       Sound.playShot('knife');
       this.camera.updateMatrixWorld();
       for (let i = 0; i < this.bots.length; i++) if (this.bots[i].alive) this.bots[i].mesh.updateMatrixWorld();
-      if (MP.connected && MP.matchRunning) {
-        for (const [rid, rp] of MP.remotePlayers) if (rp.alive) rp.mesh.updateMatrixWorld();
-      }
       const tipPos = new THREE.Vector3(0.16, -0.06, -0.95).applyMatrix4(this.camera.matrixWorld);
       this.particlePool.spawn(tipPos, SKINS[Settings.weaponSkin]?.accent || 0xffffff, 2);
       const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
       fwd.y = 0; fwd.normalize();
       let hitAny = false, killedAny = false;
-      // Bots
       for (let i = 0; i < this.bots.length; i++) {
         const bot = this.bots[i];
         if (!bot.alive || bot.team === this.player.team) continue;
@@ -2664,27 +2657,6 @@ const Game = {
           break;
         }
       }
-      // Remote players
-      if (MP.connected && MP.matchRunning && !hitAny) {
-        for (const [rid, rp] of MP.remotePlayers) {
-          if (!rp.alive || rp.team === this.player.team) continue;
-          const to = new THREE.Vector3().subVectors(rp.position, this.player.position);
-          to.y = 0;
-          const dist = to.length();
-          if (dist > def.range) continue;
-          to.normalize();
-          if (fwd.dot(to) > 0.3) {
-            const backstab = new THREE.Vector3(Math.sin(rp.yaw), 0, Math.cos(rp.yaw)).dot(to) > 0.45;
-            let dmg = def.damage * (backstab ? 1.35 : 1) * (1 + this.damageBoost);
-            if (Aux.oneShot) dmg *= 12;
-            MP.sendDamage(rid, dmg, false);
-            const hp = rp.position.clone(); hp.y += 1.25;
-            this.particlePool.spawn(hp, 0xff3333, 8);
-            hitAny = true;
-            break;
-          }
-        }
-      }
       if (hitAny) {
         Sound.playHit();
         const hm = document.getElementById('hitmarker');
@@ -2704,9 +2676,6 @@ const Game = {
     Sound.playShot(def.sound);
     this.camera.updateMatrixWorld();
     for (let i = 0; i < this.bots.length; i++) if (this.bots[i].alive) this.bots[i].mesh.updateMatrixWorld();
-    if (MP.connected && MP.matchRunning) {
-      for (const [rid, rp] of MP.remotePlayers) if (rp.alive) rp.mesh.updateMatrixWorld();
-    }
     const muzzlePos = new THREE.Vector3(0.26, -0.1, -0.9).applyMatrix4(this.camera.matrixWorld);
     this.particlePool.spawn(muzzlePos, 0xffdd88, def.id === 'shotgun' ? 6 : 3);
     let spread = adsHeld ? def.spread * 0.35 : def.spread;
@@ -2735,42 +2704,18 @@ const Game = {
         const t = rayCylinderHit(origin, dir, bot.position, 0.72, 2.55, def.range);
         if (t !== null && t < closestBotDist) { closestBot = bot; closestBotDist = t; }
       }
-      let closestRemote = null, closestRemoteDist = Infinity;
-      if (MP.connected && MP.matchRunning) {
-        for (const [rid, rp] of MP.remotePlayers) {
-          if (!rp.alive || rp.team === this.player.team) continue;
-          const t = rayCylinderHit(origin, dir, rp.position, 0.72, 2.55, def.range);
-          if (t !== null && t < closestRemoteDist) { closestRemote = { id: rid, rp }; closestRemoteDist = t; }
-        }
-      }
-      const targetDist = Math.min(
-        closestBot ? closestBotDist : Infinity,
-        closestRemote ? closestRemoteDist : Infinity
-      );
-      if (targetDist < wallDist) {
-        if (closestRemote && closestRemoteDist <= (closestBot ? closestBotDist : Infinity)) {
-          const rp = closestRemote.rp;
-          const hitPoint = origin.clone().add(dir.clone().multiplyScalar(closestRemoteDist));
-          const headshot = hitPoint.y > rp.position.y + 1.65;
-          let dmg = def.damage * (headshot ? 1.8 : 1) * (1 + this.damageBoost);
-          if (Aux.oneShot) dmg *= 12;
-          MP.sendDamage(closestRemote.id, dmg, headshot);
-          this.particlePool.spawn(hitPoint, headshot ? 0xff3333 : 0xffaa00, headshot ? 5 : 2);
-          this.spawnTracer(this.camera.position.clone().add(new THREE.Vector3(0, -0.1, 0)), hitPoint);
-          hitAny = true;
-        } else if (closestBot) {
-          const hitPoint = origin.clone().add(dir.clone().multiplyScalar(closestBotDist));
-          const headshot = hitPoint.y > closestBot.position.y + 1.65;
-          let dmg = def.damage * (headshot ? 1.8 : 1) * (1 + this.damageBoost);
-          if (Aux.oneShot) dmg *= 12;
-          const wasAlive = closestBot.alive;
-          closestBot.takeDamage(dmg, this.player, headshot);
-          if (wasAlive && !closestBot.alive) killedAny = true;
-          this.particlePool.spawn(hitPoint, headshot ? 0xff3333 : 0xffaa00, headshot ? 5 : 2);
-          this.spawnTracer(this.camera.position.clone().add(new THREE.Vector3(0, -0.1, 0)), hitPoint);
-          hitAny = true;
-          if (this.lifesteal > 0 && !closestBot.alive) this.player.health = Math.min(this.player.maxHealth, this.player.health + this.lifesteal);
-        }
+      if (closestBot && closestBotDist < wallDist) {
+        const hitPoint = origin.clone().add(dir.clone().multiplyScalar(closestBotDist));
+        const headshot = hitPoint.y > closestBot.position.y + 1.65;
+        let dmg = def.damage * (headshot ? 1.8 : 1) * (1 + this.damageBoost);
+        if (Aux.oneShot) dmg *= 12;
+        const wasAlive = closestBot.alive;
+        closestBot.takeDamage(dmg, this.player, headshot);
+        if (wasAlive && !closestBot.alive) killedAny = true;
+        this.particlePool.spawn(hitPoint, headshot ? 0xff3333 : 0xffaa00, headshot ? 5 : 2);
+        this.spawnTracer(this.camera.position.clone().add(new THREE.Vector3(0, -0.1, 0)), hitPoint);
+        hitAny = true;
+        if (this.lifesteal > 0 && !closestBot.alive) this.player.health = Math.min(this.player.maxHealth, this.player.health + this.lifesteal);
       } else if (wallHits.length > 0) {
         const hitPoint = wallHits[0].point;
         this.particlePool.spawn(hitPoint, 0xd0d0d0, 2);
@@ -2809,7 +2754,7 @@ const Game = {
     }, w.def.reloadTime * 1000);
   },
 
-  damagePlayer(amount, source, sourcePeerId) {
+  damagePlayer(amount, source) {
     if (!this.player.alive) return;
     if (this.phase === 'warmup') return;
     if (Aux.god) return;
@@ -2828,18 +2773,13 @@ const Game = {
       this.player.respawnTimer = Aux.fastRespawn ? 0.05 : 3;
       this.stats.deaths++;
       Profile.totalDeaths++; Profile.save();
-      if (this.mpMode && MP.connected) {
-        MP.sendDied(sourcePeerId, source ? source.name : '');
-        // Score & killfeed handled by host's killEvent
-      } else {
-        if (source) {
-          const killerTeam = source.team || 'red';
-          if (killerTeam === 'red') this.teamKills.red++;
-          else this.teamKills.blue++;
-          if (source.kills !== undefined) source.kills++;
-        }
-        this.addKillFeed(source, this.player);
+      if (source) {
+        const killerTeam = source.team || 'red';
+        if (killerTeam === 'red') this.teamKills.red++;
+        else this.teamKills.blue++;
+        if (source.kills !== undefined) source.kills++;
       }
+      this.addKillFeed(source, this.player);
       document.getElementById('deathOverlay').classList.remove('hidden');
       document.getElementById('respawnTimer').textContent = 'Респавн...';
     }
@@ -2850,28 +2790,14 @@ const Game = {
     const feed = document.getElementById('killfeed');
     if (!feed) return;
     const entry = document.createElement('div');
-    const victimTeam = (victim && victim.team) || 'red';
-    entry.className = 'kill-entry' + (victimTeam === 'red' ? ' red' : '');
+    const vTeam = (victim && victim.team) || 'red';
+    entry.className = 'kill-entry' + (vTeam === 'red' ? ' red' : '');
     let kName = '—', kCls = 'k-red';
     if (killer === this.player) { kName = 'ВЫ'; kCls = 'k-blue'; }
-    else if (killer && killer.peerId && killer.peerId === MP.myPeerId) { kName = 'ВЫ'; kCls = killer.team === 'blue' ? 'k-blue' : 'k-red'; }
-    else if (killer && killer.name) {
-      kName = killer.name;
-      kCls = killer.team === 'blue' ? 'k-blue' : 'k-red';
-    } else if (killer && killer.team) {
-      kName = killer.team === 'blue' ? 'Синий' : 'Красный';
-      kCls = killer.team === 'blue' ? 'k-blue' : 'k-red';
-    }
-    let vName = '—', vCls = 'k-red';
-    if (victim === this.player) { vName = 'ВЫ'; vCls = 'k-blue'; }
-    else if (victim && victim.peerId && victim.peerId === MP.myPeerId) { vName = 'ВЫ'; vCls = victim.team === 'blue' ? 'k-blue' : 'k-red'; }
-    else if (victim && victim.name) {
-      vName = victim.name;
-      vCls = victim.team === 'blue' ? 'k-blue' : 'k-red';
-    } else {
-      vName = victimTeam === 'blue' ? 'Синий' : 'Красный';
-      vCls = victimTeam === 'blue' ? 'k-blue' : 'k-red';
-    }
+    else if (killer && killer.team === 'blue') { kName = 'Синий'; kCls = 'k-blue'; }
+    else if (killer && killer.team === 'red') { kName = 'Красный'; kCls = 'k-red'; }
+    const vName = victim === this.player ? 'ВЫ' : (vTeam === 'blue' ? 'Синий' : 'Красный');
+    const vCls = victim === this.player ? 'k-blue' : (vTeam === 'blue' ? 'k-blue' : 'k-red');
     entry.innerHTML = `<span class="${kCls}">${kName}</span> ⟶ <span class="${vCls}">${vName}</span>`;
     feed.appendChild(entry);
     setTimeout(() => entry.remove(), 4800);
@@ -2883,6 +2809,7 @@ const Game = {
     this.state = 'ended';
     this.phase = 'ended';
     document.exitPointerLock();
+    document.getElementById('touchControls').classList.add('hidden');
     document.getElementById('endScreen').classList.remove('hidden');
     const title = document.getElementById('endTitle');
     if (winner === 'blue') { title.textContent = 'ПОБЕДА!'; title.className = 'end-title victory'; }
@@ -2961,17 +2888,6 @@ const Game = {
       ctx.fillStyle = b.team === 'blue' ? '#2E86FF' : '#FF3B3B';
       ctx.fill();
     }
-    if (MP.connected && MP.matchRunning) {
-      for (const [id, rp] of MP.remotePlayers) {
-        if (!rp.alive) continue;
-        const rx = cx + rp.position.x * scale;
-        const ry = cy + rp.position.z * scale;
-        ctx.beginPath(); ctx.arc(rx, ry, 3.6, 0, Math.PI * 2);
-        ctx.fillStyle = rp.team === 'blue' ? '#2E86FF' : '#FF3B3B';
-        ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
-      }
-    }
     if (this.player.alive) {
       const px = cx + this.player.position.x * scale;
       const py = cy + this.player.position.z * scale;
@@ -2996,572 +2912,6 @@ const Game = {
   }
 };
 
-// ====================================================================
-// МУЛЬТИПЛЕЕР — КОМНАТЫ + ВЫБОР СТОРОНЫ
-// ====================================================================
-const PEER_CONFIG = {
-  host: 'peerjs-server-vercel-topaz.vercel.app',
-  port: 443,
-  path: '/',
-  secure: true,
-  key: 'peerjs',
-  debug: 1
-};
-  const MP = {
-  peer: null,
-  hostConn: null,       // guest: conn to host
-  conns: [],            // host: conns from guests
-  isHost: false,
-  connected: false,
-  roomCode: '',
-  myPeerId: '',
-  myName: 'Игрок',
-  myTeam: 'blue',
-  players: new Map(),         // peerId -> { id, name, team, isHost }
-  remotePlayers: new Map(),   // peerId -> THREE + state data
-  lastSendTime: 0,
-  myRespawnId: 0,
-  teamKills: { blue: 0, red: 0 },
-  matchRunning: false,
-  onLobbyUpdate: null,
-  onStart: null,
-  onHostLeft: null,
-
-  generateCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let s = '';
-    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-    return s;
-  },
-
-  createRoom(name, cb) {
-    this.disconnect();
-    this.isHost = true;
-    this.myName = (name || 'Хост').slice(0, 12);
-    this.roomCode = this.generateCode();
-    const peerId = 'nstrike-' + this.roomCode;
-    this.peer = new window.Peer(peerId, PEER_CONFIG);
-    this.peer.on('open', id => {
-      this.myPeerId = id;
-      this.connected = true;
-      this.myTeam = 'blue';
-      this.players.set(id, { id, name: this.myName, team: 'blue', isHost: true, kills: 0, deaths: 0 });
-      cb(this.roomCode);
-      this.broadcastLobby();
-    });
-    this.peer.on('error', err => {
-      console.error('MP error:', err);
-      if (err.type === 'unavailable-id') {
-        try { this.peer.destroy(); } catch(e) {}
-        setTimeout(() => this.createRoom(name, cb), 300);
-      } else showToast('Ошибка: ' + err.type);
-    });
-    this.peer.on('connection', conn => {
-      this.conns.push(conn);
-      this.setupConn(conn);
-    });
-  },
-
-  joinRoom(code, name, cb) {
-    this.disconnect();
-    this.isHost = false;
-    this.myName = (name || 'Гость').slice(0, 12);
-    this.roomCode = code.toUpperCase().trim();
-    this.peer = new window.Peer(PEER_CONFIG);
-    this.peer.on('open', id => {
-      this.myPeerId = id;
-      const hostId = 'nstrike-' + this.roomCode;
-      this.hostConn = this.peer.connect(hostId, { reliable: true });
-      this.setupConn(this.hostConn);
-      this.hostConn.on('open', () => {
-        this.connected = true;
-        this.hostConn.send(JSON.stringify({ type: 'hello', name: this.myName }));
-        cb();
-      });
-    });
-    this.peer.on('error', err => {
-      console.error('MP error:', err);
-      showToast('Комната не найдена');
-    });
-  },
-
-  setupConn(conn) {
-    conn.on('data', data => this.handleMessage(data, conn));
-    conn.on('close', () => this.handleDisconnect(conn));
-  },
-
-  handleDisconnect(conn) {
-    const idx = this.conns.indexOf(conn);
-    if (idx >= 0) this.conns.splice(idx, 1);
-    const peerId = conn.peer;
-    if (this.isHost) {
-      if (this.players.has(peerId)) this.players.delete(peerId);
-      if (this.remotePlayers.has(peerId)) {
-        const rp = this.remotePlayers.get(peerId);
-        if (rp.mesh && rp.mesh.parent) rp.mesh.parent.remove(rp.mesh);
-        this.remotePlayers.delete(peerId);
-      }
-      this.broadcastLobby();
-      showToast('Игрок отключился');
-    } else {
-      // Guest: host disconnected
-      showToast('Хост отключился');
-      this.disconnect();
-      if (this.onHostLeft) this.onHostLeft();
-    }
-  },
-
-  handleMessage(data, conn) {
-    if (data.type === 'hello') {
-      if (!this.isHost) return;
-      const peerId = conn.peer;
-      // Balance
-      let blueC = 0, redC = 0;
-      for (const [, p] of this.players) {
-        if (p.team === 'blue') blueC++; else redC++;
-      }
-      const team = (blueC <= redC) ? 'blue' : 'red';
-      this.players.set(peerId, {
-        id: peerId,
-        name: (data.name || 'Игрок').slice(0, 12),
-        team, isHost: false, kills: 0, deaths: 0
-      });
-      this.broadcastLobby();
-      showToast(data.name + ' присоединился');
-    }
-    else if (data.type === 'lobby') {
-      // Guest receives authoritative lobby state
-      this.players.clear();
-      for (const p of data.players) this.players.set(p.id, p);
-      const me = this.players.get(this.myPeerId);
-      if (me) this.myTeam = me.team;
-      if (this.onLobbyUpdate) this.onLobbyUpdate();
-    }
-    else if (data.type === 'setTeam') {
-      if (!this.isHost) return;
-      const peerId = conn.peer;
-      const p = this.players.get(peerId);
-      if (!p || this.matchRunning) return;
-      if (data.team !== 'blue' && data.team !== 'red') return;
-      if (data.team === p.team) return;
-      let count = 0;
-      for (const [, pp] of this.players) if (pp.team === data.team) count++;
-      if (count >= MAX_PER_TEAM) {
-        conn.send(JSON.stringify({ type: 'teamDenied', team: data.team }));
-        return;
-      }
-      p.team = data.team;
-      this.broadcastLobby();
-    }
-    else if (data.type === 'teamDenied') {
-      showToast('Команда заполнена (макс. ' + MAX_PER_TEAM + ')');
-      if (this.onLobbyUpdate) this.onLobbyUpdate();
-    }
-    else if (data.type === 'start') {
-      // Guest receives match start
-      this.matchRunning = true;
-      const mySpawn = data.spawns[this.myPeerId];
-      const myTeam = data.teams[this.myPeerId];
-      if (myTeam) this.myTeam = myTeam;
-      // Assign teams to remotePlayers map entries
-      for (const [pid, p] of this.players) {
-        if (data.teams[pid]) p.team = data.teams[pid];
-      }
-      if (this.onStart) this.onStart(mySpawn, myTeam);
-    }
-    else if (data.type === 'state') {
-      if (this.isHost) {
-        // Host: relay state to all other guests
-        const msg = JSON.stringify({ ...data, peerId: conn.peer });
-        for (const c of this.conns) if (c !== conn && c.open) c.send(msg);
-      }
-      this.processState(data, conn.peer);
-    }
-    else if (data.type === 'damage') {
-      if (this.isHost) {
-        if (data.targetPeerId === this.myPeerId) {
-          this.applyDamageToSelf(data.amount, data.fromName, data.fromPeerId);
-        } else {
-          const targetConn = this.conns.find(c => c.peer === data.targetPeerId);
-          if (targetConn && targetConn.open) targetConn.send(JSON.stringify(data));
-        }
-      } else {
-        if (data.targetPeerId === this.myPeerId) {
-          this.applyDamageToSelf(data.amount, data.fromName, data.fromPeerId);
-        }
-      }
-    }
-    else if (data.type === 'died') {
-      if (!this.isHost) return;
-      const killer = this.players.get(data.killerId);
-      if (killer) this.teamKills[killer.team]++;
-      this.broadcastKill(data.killerId, data.victimId);
-      this.broadcastScore();
-    }
-    else if (data.type === 'killEvent') {
-      this.handleKillEvent(data);
-    }
-    else if (data.type === 'score') {
-      this.teamKills.blue = data.blue;
-      this.teamKills.red = data.red;
-      if (Game && Game.teamKills) {
-        Game.teamKills.blue = data.blue;
-        Game.teamKills.red = data.red;
-      }
-      Game.updateHUD();
-    }
-  },
-
-  applyDamageToSelf(amount, fromName, fromPeerId) {
-    if (!Game.player || !Game.player.alive) return;
-    if (Aux.god) return;
-    const from = { name: fromName || 'Враг', team: this.myTeam === 'blue' ? 'red' : 'blue', kills: 0 };
-    Game.damagePlayer(amount, from, fromPeerId);
-  },
-
-  broadcastLobby() {
-    if (!this.isHost) return;
-    const playersArr = [];
-    for (const [id, p] of this.players) {
-      playersArr.push({ id, name: p.name, team: p.team, isHost: p.isHost, kills: p.kills, deaths: p.deaths });
-    }
-    const msg = JSON.stringify({ type: 'lobby', players: playersArr, hostId: this.myPeerId });
-    for (const c of this.conns) if (c.open) c.send(msg);
-    if (this.onLobbyUpdate) this.onLobbyUpdate();
-  },
-
-  broadcastScore() {
-    if (!this.isHost) return;
-    Game.teamKills.blue = this.teamKills.blue;
-    Game.teamKills.red = this.teamKills.red;
-    const msg = JSON.stringify({ type: 'score', blue: this.teamKills.blue, red: this.teamKills.red });
-    for (const c of this.conns) if (c.open) c.send(msg);
-    Game.updateHUD();
-  },
-
-  broadcastKill(killerId, victimId) {
-    if (!this.isHost) return;
-    const k = this.players.get(killerId);
-    const v = this.players.get(victimId);
-    if (!k || !v) return;
-    const data = {
-      type: 'killEvent',
-      killerId, killerName: k.name, killerTeam: k.team,
-      victimId, victimName: v.name, victimTeam: v.team
-    };
-    const msg = JSON.stringify(data);
-    for (const c of this.conns) if (c.open) c.send(msg);
-    this.handleKillEvent(data);
-  },
-
-  handleKillEvent(data) {
-    Game.addKillFeed(
-      { name: data.killerName, team: data.killerTeam, peerId: data.killerId },
-      { name: data.victimName, team: data.victimTeam, peerId: data.victimId }
-    );
-    if (data.killerId === this.myPeerId) {
-      Sound.playKill();
-      Game.stats.kills++;
-      Profile.kills++;
-      Profile.addMoney(50);
-      updateMoneyDisplays();
-    }
-  },
-
-  changeTeam(team) {
-    if (this.matchRunning) return;
-    if (this.myTeam === team) return;
-    if (team !== 'blue' && team !== 'red') return;
-    if (this.isHost) {
-      let count = 0;
-      for (const [, p] of this.players) if (p.team === team) count++;
-      if (count >= MAX_PER_TEAM) { showToast('Команда заполнена'); return; }
-      const me = this.players.get(this.myPeerId);
-      if (me) { me.team = team; this.myTeam = team; this.broadcastLobby(); }
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify({ type: 'setTeam', team }));
-    }
-  },
-
-  startMatchHost() {
-    if (!this.isHost) return;
-    if (this.players.size < 2) { showToast('Нужно минимум 2 игрока'); return; }
-    this.matchRunning = true;
-    this.teamKills = { blue: 0, red: 0 };
-    const blueIds = [], redIds = [];
-    for (const [id, p] of this.players) {
-      if (p.team === 'blue') blueIds.push(id); else redIds.push(id);
-    }
-    const blueSpawns = [
-      [34, 0, 0], [34, 0, 3], [34, 0, -3], [32, 0, 5],
-      [32, 0, -5], [30, 0, 0], [32, 0, 2], [32, 0, -2]
-    ];
-    const redSpawns = [
-      [-26, 0, 0], [-26, 0, 3], [-26, 0, -3], [-24, 0, 5],
-      [-24, 0, -5], [-22, 0, 0], [-24, 0, 2], [-24, 0, -2]
-    ];
-    const spawns = {}, teams = {};
-    blueIds.forEach((id, i) => {
-      const s = blueSpawns[i % blueSpawns.length];
-      spawns[id] = { x: s[0], y: s[1], z: s[2], yaw: Math.PI / 2 };
-      teams[id] = 'blue';
-    });
-    redIds.forEach((id, i) => {
-      const s = redSpawns[i % redSpawns.length];
-      spawns[id] = { x: s[0], y: s[1], z: s[2], yaw: -Math.PI / 2 };
-      teams[id] = 'red';
-    });
-    const msg = JSON.stringify({ type: 'start', spawns, teams });
-    for (const c of this.conns) if (c.open) c.send(msg);
-    const mySpawn = spawns[this.myPeerId];
-    const myTeam = teams[this.myPeerId];
-    if (this.onStart) this.onStart(mySpawn, myTeam);
-  },
-
-  processState(data, peerId) {
-    if (peerId === this.myPeerId) return;
-    if (!Game.scene) return;
-    let rp = this.remotePlayers.get(peerId);
-    if (!rp) {
-      const pInfo = this.players.get(peerId);
-      const team = pInfo ? pInfo.team : (data.team || 'red');
-      rp = this.createRemotePlayer(peerId, data.name || 'Игрок', team);
-      this.remotePlayers.set(peerId, rp);
-    } else if (rp.mesh && !rp.mesh.parent && Game.scene) {
-      Game.scene.add(rp.mesh);
-    }
-    rp.targetPos.set(data.x, data.y, data.z);
-    rp.targetYaw = data.yaw;
-    rp.targetPitch = data.pitch;
-    rp.hp = data.hp;
-    rp.maxHp = 100;
-    const wasAlive = rp.alive;
-    rp.alive = data.alive;
-    rp.weapon = data.weapon;
-    if (!rp.hasState) {
-      rp.position.copy(rp.targetPos);
-      rp.yaw = rp.targetYaw;
-      rp.mesh.position.copy(rp.position);
-      rp.mesh.rotation.y = rp.yaw;
-      rp.hasState = true;
-    }
-    if (data.respawnId !== undefined && data.respawnId !== rp.respawnId) {
-      rp.respawnId = data.respawnId;
-      rp.position.copy(rp.targetPos);
-      rp.yaw = rp.targetYaw;
-      rp.mesh.position.copy(rp.position);
-      rp.mesh.rotation.y = rp.yaw;
-      rp.alive = true;
-    }
-    // No kill-feed here — killEvent handles it
-  },
-
-  createRemotePlayer(peerId, name, team) {
-    const m = createSpecOpsModel(team);
-    m.position.set(0, 0, 0);
-    m.traverse(o => { o.userData.remotePeerId = peerId; });
-    const hitbox = new THREE.Mesh(BOT_HITBOX_GEO, BOT_HITBOX_MAT);
-    hitbox.position.set(0, 1.22, 0);
-    hitbox.userData.remotePeerId = peerId;
-    m.add(hitbox);
-    const canvas = document.createElement('canvas');
-    canvas.width = 64; canvas.height = 10;
-    const ctx = canvas.getContext('2d');
-    const tex = new THREE.CanvasTexture(canvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: tex, depthTest: true, depthWrite: false, transparent: true });
-    const sprite = new THREE.Sprite(spriteMat);
-    sprite.scale.set(1.2, 0.16, 1);
-    sprite.position.y = 2.75;
-    m.add(sprite);
-    if (Game && Game.scene) Game.scene.add(m);
-    return {
-      peerId, name, team,
-      mesh: m,
-      position: new THREE.Vector3(0, 0, 0), targetPos: new THREE.Vector3(0, 0, 0),
-      yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0,
-      hp: 100, maxHp: 100, alive: true, weapon: 0, respawnId: 0,
-      hpBar: sprite, hpCtx: ctx, hpTex: tex, hitbox, kills: 0,
-      hasState: false
-    };
-  },
-
-  reattachRemoteMeshes() {
-    if (!Game.scene) return;
-    for (const [id, rp] of this.remotePlayers) {
-      if (rp.mesh && !rp.mesh.parent) Game.scene.add(rp.mesh);
-    }
-  },
-
-  sendState() {
-    if (!this.connected || !Game.player) return;
-    const p = Game.player;
-    const data = {
-      type: 'state', name: this.myName, team: this.myTeam,
-      x: p.position.x, y: p.position.y, z: p.position.z,
-      yaw: p.yaw, pitch: p.pitch,
-      hp: p.health, alive: p.alive,
-      weapon: Game.currentWeapon,
-      respawnId: Game.myRespawnId
-    };
-    if (this.isHost) {
-      const msg = JSON.stringify({ ...data, peerId: this.myPeerId });
-      for (const c of this.conns) if (c.open) c.send(msg);
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify(data));
-    }
-  },
-
-  sendDamage(targetPeerId, amount, headshot) {
-    if (!this.connected) return;
-    const data = {
-      type: 'damage', targetPeerId, amount, headshot,
-      fromName: this.myName, fromPeerId: this.myPeerId
-    };
-    if (this.isHost) {
-      const targetConn = this.conns.find(c => c.peer === targetPeerId);
-      if (targetConn && targetConn.open) targetConn.send(JSON.stringify(data));
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify(data));
-    }
-  },
-
-  sendDied(killerPeerId, killerName) {
-    if (!this.connected) return;
-    const data = { type: 'died', killerId: killerPeerId, killerName, victimId: this.myPeerId };
-    if (this.isHost) {
-      const killer = this.players.get(killerPeerId);
-      if (killer) this.teamKills[killer.team]++;
-      this.broadcastKill(killerPeerId, this.myPeerId);
-      this.broadcastScore();
-    } else if (this.hostConn && this.hostConn.open) {
-      this.hostConn.send(JSON.stringify(data));
-    }
-  },
-
-  update(dt) {
-    if (!this.connected || !this.matchRunning) return;
-    const now = performance.now();
-    if (now - this.lastSendTime > 50) {
-      this.lastSendTime = now;
-      this.sendState();
-    }
-    for (const [id, rp] of this.remotePlayers) {
-      const lf = Math.min(1, dt * 14);
-      rp.position.lerp(rp.targetPos, lf);
-      let dy = rp.targetYaw - rp.yaw;
-      while (dy > Math.PI) dy -= Math.PI * 2;
-      while (dy < -Math.PI) dy += Math.PI * 2;
-      rp.yaw += dy * lf;
-      rp.mesh.position.copy(rp.position);
-      rp.mesh.rotation.y = rp.yaw;
-      rp.mesh.visible = rp.alive;
-      if (rp.hpCtx) {
-        const ctx = rp.hpCtx;
-        ctx.clearRect(0, 0, 64, 10);
-        ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, 64, 10);
-        const pct = Math.max(0, rp.hp / rp.maxHp);
-        ctx.fillStyle = rp.team === 'blue' ? '#2E86FF' : '#FF3B3B';
-        ctx.fillRect(0, 0, 64 * pct, 10);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, 63, 9);
-        rp.hpTex.needsUpdate = true;
-      }
-    }
-  },
-
-  disconnect() {
-    try { if (this.peer) this.peer.destroy(); } catch(e) {}
-    this.peer = null;
-    this.hostConn = null;
-    this.conns = [];
-    this.isHost = false;
-    this.connected = false;
-    this.roomCode = '';
-    this.myPeerId = '';
-    this.myTeam = 'blue';
-    this.matchRunning = false;
-    this.teamKills = { blue: 0, red: 0 };
-    this.players.clear();
-    for (const [id, rp] of this.remotePlayers) {
-      if (rp.mesh && rp.mesh.parent) rp.mesh.parent.remove(rp.mesh);
-    }
-    this.remotePlayers.clear();
-  }
-};
-
-// ====================================================================
-// MP UI
-// ====================================================================
-function updateMPLobbyUI() {
-  const blueList = document.getElementById('mpBlueList');
-  const redList = document.getElementById('mpRedList');
-  if (!blueList || !redList) return;
-  blueList.innerHTML = '';
-  redList.innerHTML = '';
-  let blueC = 0, redC = 0;
-  for (const [id, p] of MP.players) {
-    const isMe = id === MP.myPeerId;
-    const isHost = p.isHost;
-    const item = document.createElement('span');
-    item.className = 'mp-player-item' + (isHost ? ' host' : '') + (isMe ? ' me' : '');
-    item.textContent = (isHost ? '👑 ' : '') + p.name + (isMe ? ' (вы)' : '');
-    if (p.team === 'blue') { blueList.appendChild(item); blueC++; }
-    else { redList.appendChild(item); redC++; }
-  }
-  document.getElementById('mpLobbyStatus').textContent = 
-    `Игроков: ${MP.players.size} · Синие: ${blueC} · Красные: ${redC}` + (MP.matchRunning ? ' · В БОЮ' : '');
-  const startBtn = document.getElementById('mpStartBtn');
-  if (MP.isHost) {
-    startBtn.style.display = '';
-    startBtn.disabled = MP.players.size < 2 || MP.matchRunning;
-    startBtn.textContent = MP.matchRunning ? 'МАТЧ ИДЁТ' : (MP.players.size < 2 ? 'ЖДЁМ ИГРОКОВ...' : 'НАЧАТЬ МАТЧ');
-  } else {
-    startBtn.style.display = 'none';
-  }
-  const pickB = document.getElementById('mpPickBlue');
-  const pickR = document.getElementById('mpPickRed');
-  pickB.style.borderColor = MP.myTeam === 'blue' ? '#2E86FF' : '';
-  pickB.style.background = MP.myTeam === 'blue' ? 'rgba(46,134,255,0.35)' : '';
-  pickB.style.boxShadow = MP.myTeam === 'blue' ? '0 0 18px rgba(46,134,255,0.6)' : '';
-  pickR.style.borderColor = MP.myTeam === 'red' ? '#FF3B3B' : '';
-  pickR.style.background = MP.myTeam === 'red' ? 'rgba(255,59,59,0.35)' : '';
-  pickR.style.boxShadow = MP.myTeam === 'red' ? '0 0 18px rgba(255,59,59,0.6)' : '';
-}
-
-function openMPScreen() {
-  hideAllScreens(); hideModal();
-  document.getElementById('mpWelcome').classList.remove('hidden');
-  document.getElementById('mpLobby').classList.add('hidden');
-  document.getElementById('mpCodeInput').value = '';
-  document.getElementById('mpNameInput').value = 'Игрок';
-  document.getElementById('mpCreateBtn').textContent = 'СОЗДАТЬ КОМНАТУ';
-  document.getElementById('mpScreen').classList.remove('hidden');
-  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('sbMP').classList.add('active');
-}
-
-function beginMultiplayerMatch(spawn, team) {
-  document.getElementById('mpScreen').classList.add('hidden');
-  document.body.classList.add('in-match');
-  Game.mpMode = true;
-  Game.mpTeam = team;
-  Game.mpSpawn = spawn;
-  showScreen('loadingScreen');
-  document.getElementById('loadingFill').style.width = '0%';
-  let progress = 0;
-  const interval = setInterval(() => {
-    progress += 15 + Math.random() * 20;
-    if (progress >= 100) {
-      progress = 100; clearInterval(interval);
-      document.getElementById('loadingFill').style.width = '100%';
-      setTimeout(() => { hideAllScreens(); Game.startMatch(); }, 200);
-    }
-    document.getElementById('loadingFill').style.width = progress + '%';
-  }, 60);
-}
-
-// ====================================================================
-// ЗАКУП / ИНВЕНТАРЬ / КЕЙСЫ / ПРОМО
-// ====================================================================
 const BUY_ITEMS = [
   { id: 'armor', icon: '🛡️', name: 'БРОНЯ', desc: '+50 брони', price: 100 },
   { id: 'ammo', icon: '📦', name: 'ПАТРОНЫ', desc: 'Полный запас', price: 50 },
@@ -3586,7 +2936,7 @@ function buyGunInMatch(def) {
 
 function openBuyMenu() {
   if (Game.state !== 'playing') return;
-  document.exitPointerLock();
+  if (document.pointerLockElement) document.exitPointerLock();
   const container = document.getElementById('buyContainer');
   updateMoneyDisplays();
   container.innerHTML = '';
@@ -3652,7 +3002,7 @@ function openBuyMenu() {
 }
 function closeBuyMenu() {
   document.getElementById('buyScreen').classList.add('hidden');
-  if (Game.state === 'playing') renderer.domElement.requestPointerLock();
+  if (Game.state === 'playing' && !IS_TOUCH) renderer.domElement.requestPointerLock();
 }
 
 let casesReturnToInv = false;
@@ -3879,7 +3229,7 @@ function openCase(caseObj) {
     strip.appendChild(makeRouletteItem(d));
   }
   const wrap = document.getElementById('caseRouletteWrap');
-  const wrapW = wrap.clientWidth || 640;
+  const wrapW = wrap.clientWidth || 340;
   const itemW = 104;
   const centerOffset = WIN_INDEX * itemW + itemW / 2 - wrapW / 2 + (Math.random() * 50 - 25);
   const targetX = -centerOffset;
@@ -4085,7 +3435,7 @@ function toggleSecretPanel(force) {
     document.getElementById('hintOverlay').classList.add('hidden');
   } else {
     panel.classList.add('hidden');
-    if (Game.state === 'playing' && Game.phase === 'playing' && !document.pointerLockElement) {
+    if (Game.state === 'playing' && Game.phase === 'playing' && !IS_TOUCH && !document.pointerLockElement) {
       renderer.domElement.requestPointerLock();
     }
   }
@@ -4104,6 +3454,7 @@ function showLobby() {
   hideModal();
   document.body.classList.remove('in-match');
   document.getElementById('hud').classList.add('hidden');
+  document.getElementById('touchControls').classList.add('hidden');
   document.getElementById('deathOverlay').classList.add('hidden');
   document.getElementById('scoreboard').classList.add('hidden');
   document.getElementById('warmupOverlay').classList.add('hidden');
@@ -4114,8 +3465,8 @@ function showLobby() {
   Game.scene = null;
   Game.bots = [];
   Game.points = [];
-  Game.mpMode = false;
   TRACERS.length = 0;
+  pointerLocked = IS_TOUCH;
   document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('sbPlay').classList.add('active');
   updateMoneyDisplays();
@@ -4135,51 +3486,12 @@ function openThemeModal() {
 }
 window.__setTheme = (id) => { applyTheme(id); openThemeModal(); };
 
-MP.onLobbyUpdate = () => updateMPLobbyUI();
-MP.onStart = (spawn, team) => beginMultiplayerMatch(spawn, team);
-MP.onHostLeft = () => { Game.mpMode = false; showLobby(); };
-
 function initUI() {
   applyTheme(Settings.theme);
   updateMoneyDisplays();
 
   document.getElementById('sbLogo').onclick = () => showLobby();
   document.getElementById('sbPlay').onclick = () => showLobby();
-
-  // ===== MULTIPLAYER UI =====
-  document.getElementById('sbMP').onclick = () => {
-    if (MP.connected) { MP.disconnect(); Game.mpMode = false; }
-    openMPScreen();
-  };
-  document.getElementById('mpCloseBtn').onclick = () => {
-    MP.disconnect();
-    Game.mpMode = false;
-    showLobby();
-  };
-  document.getElementById('mpCreateBtn').onclick = () => {
-    const name = document.getElementById('mpNameInput').value.trim() || 'Хост';
-    document.getElementById('mpCreateBtn').textContent = 'СОЗДАНИЕ...';
-    MP.createRoom(name, code => {
-      document.getElementById('mpWelcome').classList.add('hidden');
-      document.getElementById('mpLobby').classList.remove('hidden');
-      document.getElementById('mpRoomCode').textContent = code;
-      updateMPLobbyUI();
-    });
-  };
-  document.getElementById('mpJoinBtn').onclick = () => {
-    const code = document.getElementById('mpCodeInput').value.trim().toUpperCase();
-    const name = document.getElementById('mpNameInput').value.trim() || 'Гость';
-    if (code.length !== 6) { showToast('Введите 6-символьный код'); return; }
-    MP.joinRoom(code, name, () => {
-      document.getElementById('mpWelcome').classList.add('hidden');
-      document.getElementById('mpLobby').classList.remove('hidden');
-      document.getElementById('mpRoomCode').textContent = code;
-      updateMPLobbyUI();
-    });
-  };
-  document.getElementById('mpPickBlue').onclick = () => { MP.changeTeam('blue'); if (MP.isHost) updateMPLobbyUI(); };
-  document.getElementById('mpPickRed').onclick = () => { MP.changeTeam('red'); if (MP.isHost) updateMPLobbyUI(); };
-  document.getElementById('mpStartBtn').onclick = () => { MP.startMatchHost(); };
 
   document.getElementById('sbCases').onclick = () => { casesReturnToInv = false; openCasesScreen(); };
   document.getElementById('btnCasesBack').onclick = () => {
@@ -4231,13 +3543,16 @@ function initUI() {
   };
   document.getElementById('setQuality').onchange = e => {
     Settings.quality = e.target.value; Settings.save();
-    if (renderer) { renderer.shadowMap.enabled = Settings.quality !== 'low'; renderer.shadowMap.needsUpdate = true; }
+    if (renderer) { renderer.shadowMap.enabled = Settings.quality !== 'low' && !IS_TOUCH; renderer.shadowMap.needsUpdate = true; }
   };
 
   document.getElementById('sbControls').onclick = () => {
     document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('sbControls').classList.add('active');
-    hideModal(); showScreen('controlsScreen');
+    hideModal();
+    document.getElementById('controlsPC').classList.toggle('hidden', IS_TOUCH);
+    document.getElementById('controlsTouch').classList.toggle('hidden', !IS_TOUCH);
+    showScreen('controlsScreen');
   };
   document.getElementById('btnControlsBack').onclick = () => showLobby();
 
@@ -4263,9 +3578,8 @@ function initUI() {
     hideAllScreens();
     showModal('СОБЫТИЯ', `
       <p><b>BREAKOUT — Новый сезон!</b></p>
-      <p>Мультиплеер 🌐: комнаты до 8 игроков, выбор стороны Синие/Красные, общий лобби-счёт.</p>
       <p>Кейсы 📦 — ножи, скины, деньги. Оружие — в инвентаре 🎒 и в закупе (B).</p>
-      <p>Промокоды — кнопка + на валюте.</p>
+      <p>Промокоды — кнопка + на валюте. На телефоне управление тач-джойстиком и кнопками.</p>
     `);
   };
   document.getElementById('btnPass').onclick = () => {
@@ -4315,55 +3629,214 @@ function initUI() {
   document.getElementById('btnBuyClose').onclick = () => closeBuyMenu();
   document.getElementById('btnEndMenu').onclick = () => {
     document.getElementById('endScreen').classList.add('hidden');
-    if (MP.connected) { MP.disconnect(); Game.mpMode = false; }
     showLobby();
   };
 
   initSecretPanel();
+  if (IS_TOUCH) initTouchControls();
+}
+
+// ============ ТАЧ-УПРАВЛЕНИЕ ============
+function initTouchControls() {
+  const joyBase = document.getElementById('joyBase');
+  const joyStick = document.getElementById('joyStick');
+  const R = 40;
+  let joyId = null, joyCX = 0, joyCY = 0, joyDX = 0, joyDY = 0;
+
+  function setMove(dx, dy) {
+    keys['w'] = dy < -0.35;
+    keys['s'] = dy > 0.35;
+    keys['a'] = dx < -0.35;
+    keys['d'] = dx > 0.35;
+    keys['shift'] = (dx * dx + dy * dy) > 0.9;
+  }
+
+  joyBase.addEventListener('touchstart', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (joyId === null) {
+        joyId = t.identifier;
+        const r = joyBase.getBoundingClientRect();
+        joyCX = r.left + r.width / 2;
+        joyCY = r.top + r.height / 2;
+        joyBase.classList.add('active');
+        onMove(t.clientX, t.clientY);
+      }
+    }
+  }, { passive: false });
+
+  function onMove(x, y) {
+    let dx = (x - joyCX) / R;
+    let dy = (y - joyCY) / R;
+    const d = Math.hypot(dx, dy);
+    if (d > 1) { dx /= d; dy /= d; }
+    joyStick.style.transform = `translate(${dx * R}px, ${dy * R}px)`;
+    setMove(dx, dy);
+  }
+
+  window.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyId) {
+        e.preventDefault();
+        onMove(t.clientX, t.clientY);
+      }
+    }
+  }, { passive: false });
+
+  function joyEnd(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyId) {
+        joyId = null;
+        joyStick.style.transform = 'translate(0,0)';
+        joyBase.classList.remove('active');
+        keys['w'] = keys['s'] = keys['a'] = keys['d'] = keys['shift'] = false;
+      }
+    }
+  }
+  window.addEventListener('touchend', joyEnd);
+  window.addEventListener('touchcancel', joyEnd);
+
+  // Обзор (свайп по экрану)
+  let lookId = null, lastX = 0, lastY = 0;
+  const lookSense = 0.0045;
+  renderer.domElement.addEventListener('touchstart', e => {
+    for (const t of e.changedTouches) {
+      if (lookId === null && t.identifier !== joyId) {
+        lookId = t.identifier;
+        lastX = t.clientX; lastY = t.clientY;
+      }
+    }
+  }, { passive: true });
+
+  renderer.domElement.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === lookId) {
+        if (!Game.player || !Game.player.alive || Game.state !== 'playing') continue;
+        const dx = t.clientX - lastX;
+        const dy = t.clientY - lastY;
+        lastX = t.clientX; lastY = t.clientY;
+        const s = lookSense * Settings.sensitivity;
+        Game.player.yaw -= dx * s;
+        Game.player.pitch -= dy * s;
+        const lim = Math.PI / 2 - 0.05;
+        Game.player.pitch = Math.max(-lim, Math.min(lim, Game.player.pitch));
+      }
+    }
+  }, { passive: true });
+
+  function lookEnd(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === lookId) lookId = null;
+    }
+  }
+  renderer.domElement.addEventListener('touchend', lookEnd);
+  renderer.domElement.addEventListener('touchcancel', lookEnd);
+
+  // Кнопки
+  function bindHold(id, onDown, onUp) {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => {
+      e.preventDefault();
+      el.classList.add('pressed');
+      onDown();
+    }, { passive: false });
+    const up = e => {
+      e.preventDefault();
+      el.classList.remove('pressed');
+      if (onUp) onUp();
+    };
+    el.addEventListener('touchend', up, { passive: false });
+    el.addEventListener('touchcancel', up, { passive: false });
+  }
+  function bindTap(id, onTap) {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => {
+      e.preventDefault();
+      el.classList.add('pressed');
+      onTap();
+    }, { passive: false });
+    el.addEventListener('touchend', e => {
+      e.preventDefault();
+      el.classList.remove('pressed');
+    }, { passive: false });
+    el.addEventListener('touchcancel', e => {
+      el.classList.remove('pressed');
+    }, { passive: false });
+  }
+
+  bindHold('tbFire', () => {
+    if (Game.state !== 'playing') return;
+    shootHeld = true;
+    Game.shoot();
+  }, () => { shootHeld = false; });
+
+  bindHold('tbADS', () => { adsHeld = true; }, () => { adsHeld = false; });
+
+  bindTap('tbJump', () => { if (Game.state === 'playing') jumpBuffer = 0.22; });
+
+  bindHold('tbCrouch', () => { keys['c'] = true; }, () => { keys['c'] = false; });
+
+  bindTap('tbReload', () => { if (Game.state === 'playing') Game.reload(); });
+
+  bindTap('tbWeapon', () => { if (Game.state === 'playing') Game.nextWeapon(); });
+
+  bindTap('tbBuy', () => {
+    if (Game.state !== 'playing') return;
+    if (document.getElementById('buyScreen').classList.contains('hidden')) openBuyMenu();
+    else closeBuyMenu();
+  });
+
+  // Запрет контекстного меню и зума на тач-устройствах
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
 }
 
 function setupInput() {
   const canvas = renderer.domElement;
-  canvas.addEventListener('click', () => {
-    if (Game.state === 'playing' && !pointerLocked &&
-        document.getElementById('buyScreen').classList.contains('hidden') &&
-        document.getElementById('secretPanel').classList.contains('hidden')) {
-      Sound.init();
-      canvas.requestPointerLock();
-      document.getElementById('hintOverlay').classList.add('hidden');
-    }
-  });
-  document.addEventListener('pointerlockchange', () => {
-    pointerLocked = document.pointerLockElement === canvas;
-    if (pointerLocked) document.getElementById('hintOverlay').classList.add('hidden');
-    else if (Game.state === 'playing' && Game.phase === 'playing' &&
-             document.getElementById('buyScreen').classList.contains('hidden') &&
-             document.getElementById('secretPanel').classList.contains('hidden')) {
-      document.getElementById('hintOverlay').classList.remove('hidden');
-    }
-  });
-  document.addEventListener('mousemove', e => {
-    if (!pointerLocked || Game.state !== 'playing' || !Game.player || !Game.player.alive) return;
-    const sens = 0.002 * Settings.sensitivity * (adsHeld && Game.weapons[Game.currentWeapon].def.scoped ? 0.35 : 1);
-    Game.player.yaw -= e.movementX * sens;
-    Game.player.pitch -= e.movementY * sens;
-    const lim = Math.PI / 2 - 0.05;
-    Game.player.pitch = Math.max(-lim, Math.min(lim, Game.player.pitch));
-    Game.swayX = (Game.swayX || 0) + e.movementX * 0.00012;
-    Game.swayY = (Game.swayY || 0) - e.movementY * 0.00012;
-  });
-  document.addEventListener('mousedown', e => {
-    if (Game.state !== 'playing') return;
-    if (!document.getElementById('buyScreen').classList.contains('hidden')) return;
-    if (!document.getElementById('secretPanel').classList.contains('hidden')) return;
-    if (e.button === 0) { shootHeld = true; Game.shoot(); }
-    if (e.button === 2) adsHeld = true;
-  });
-  document.addEventListener('mouseup', e => {
-    if (e.button === 0) shootHeld = false;
-    if (e.button === 2) adsHeld = false;
-  });
-  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  if (!IS_TOUCH) {
+    canvas.addEventListener('click', () => {
+      if (Game.state === 'playing' && !pointerLocked &&
+          document.getElementById('buyScreen').classList.contains('hidden') &&
+          document.getElementById('secretPanel').classList.contains('hidden')) {
+        Sound.init();
+        canvas.requestPointerLock();
+        document.getElementById('hintOverlay').classList.add('hidden');
+      }
+    });
+    document.addEventListener('pointerlockchange', () => {
+      pointerLocked = document.pointerLockElement === canvas;
+      if (pointerLocked) document.getElementById('hintOverlay').classList.add('hidden');
+      else if (Game.state === 'playing' && Game.phase === 'playing' &&
+               document.getElementById('buyScreen').classList.contains('hidden') &&
+               document.getElementById('secretPanel').classList.contains('hidden')) {
+        document.getElementById('hintOverlay').classList.remove('hidden');
+      }
+    });
+    document.addEventListener('mousemove', e => {
+      if (!pointerLocked || Game.state !== 'playing' || !Game.player || !Game.player.alive) return;
+      const sens = 0.002 * Settings.sensitivity * (adsHeld && Game.weapons[Game.currentWeapon].def.scoped ? 0.35 : 1);
+      Game.player.yaw -= e.movementX * sens;
+      Game.player.pitch -= e.movementY * sens;
+      const lim = Math.PI / 2 - 0.05;
+      Game.player.pitch = Math.max(-lim, Math.min(lim, Game.player.pitch));
+      Game.swayX = (Game.swayX || 0) + e.movementX * 0.00012;
+      Game.swayY = (Game.swayY || 0) - e.movementY * 0.00012;
+    });
+    document.addEventListener('mousedown', e => {
+      if (Game.state !== 'playing') return;
+      if (!document.getElementById('buyScreen').classList.contains('hidden')) return;
+      if (!document.getElementById('secretPanel').classList.contains('hidden')) return;
+      if (e.button === 0) { shootHeld = true; Game.shoot(); }
+      if (e.button === 2) adsHeld = true;
+    });
+    document.addEventListener('mouseup', e => {
+      if (e.button === 0) shootHeld = false;
+      if (e.button === 2) adsHeld = false;
+    });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
   document.addEventListener('keydown', e => {
     if (e.code === 'Insert') {
       e.preventDefault();
@@ -4425,13 +3898,6 @@ function showScoreboard() {
   let rIdx = 1;
   for (const b of Game.bots) {
     if (b.team === 'red') html += `<tr><td class="team-red">Красные</td><td>Агент ${rIdx++}</td><td>${b.kills}</td><td>${b.deaths}</td></tr>`;
-  }
-  if (MP.connected && MP.matchRunning) {
-    for (const [id, rp] of MP.remotePlayers) {
-      const cls = rp.team === 'blue' ? 'team-blue' : 'team-red';
-      const lbl = rp.team === 'blue' ? 'Синие' : 'Красные';
-      html += `<tr><td class="${cls}">${lbl}</td><td>${rp.name}</td><td>${rp.kills || 0}</td><td>0</td></tr>`;
-    }
   }
   table.innerHTML = html;
   sb.classList.remove('hidden');
