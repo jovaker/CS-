@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>NEON STRIKE — 3D FPS</title>
+<title>NEON STRIKE — 3D FPS Multiplayer</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -11,7 +11,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Se
 .hidden{display:none!important}
 button{font-family:inherit}
 :root{--accent:#2E86FF;--accent2:#00E5FF;--panel-bg:rgba(11,17,28,0.92);--panel-border:rgba(255,255,255,0.12);--btn-bg:rgba(255,255,255,0.06)}
-
 #sidebar{position:fixed;left:0;top:0;bottom:0;width:78px;height:100vh;z-index:65;background:var(--panel-bg);backdrop-filter:blur(16px);border-right:1px solid var(--panel-border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:10px;box-shadow:4px 0 26px rgba(0,0,0,0.5)}
 .sidebar-logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#FF3B3B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;letter-spacing:1px;margin-bottom:8px;box-shadow:0 0 22px rgba(46,134,255,0.6);cursor:pointer}
 .sidebar-btn{width:50px;height:50px;border-radius:12px;background:var(--btn-bg);border:1px solid rgba(255,255,255,0.09);color:#9bb0d0;font-size:21px;cursor:pointer;transition:all 0.16s;display:flex;align-items:center;justify-content:center;position:relative}
@@ -21,16 +20,13 @@ button{font-family:inherit}
 .sidebar-btn:hover .sb-tip{opacity:1;transform:translateY(-50%) scale(1)}
 .sidebar-spacer{flex:1}
 .sidebar-btn .badge{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88}
-
 #rightPanel{position:fixed;right:0;top:0;bottom:0;width:292px;height:100vh;z-index:60;background:var(--panel-bg);backdrop-filter:blur(16px);border-left:1px solid var(--panel-border);display:flex;flex-direction:column;padding:14px;gap:12px;box-shadow:-4px 0 26px rgba(0,0,0,0.5)}
-
 .currency-row{display:flex;gap:10px}
 .currency{flex:1;padding:7px 12px;background:#3b2f2b;border-radius:10px;border:1.5px solid #8a7a4a;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#FFD700;font-weight:900;font-size:16px;letter-spacing:0.5px;box-shadow:inset 0 0 12px rgba(0,0,0,0.4);cursor:pointer}
 .currency .c-left{display:flex;align-items:center;gap:7px}
 .currency .c-ico{display:inline-flex;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe680,#e0aa10 60%,#a87800);align-items:center;justify-content:center;font-size:15px;color:#1a1302;font-weight:900;border:1px solid rgba(255,255,255,0.3);box-shadow:0 0 8px rgba(255,215,0,0.35)}
 .currency .plus{color:#2ee06a;font-size:20px;font-weight:900;cursor:pointer;padding:0 4px;line-height:1;transition:transform 0.15s}
 .currency .plus:hover{transform:scale(1.25);text-shadow:0 0 10px #2ee06a}
-
 .event-banner{flex:1.1;min-height:150px;border-radius:14px;background:linear-gradient(135deg,#6b4500,#c88a00 55%,#ffcc44);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border:1px solid rgba(255,200,70,0.65);box-shadow:0 0 26px rgba(255,180,0,0.32),inset 0 0 40px rgba(0,0,0,0.25);cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden;color:#fff;text-align:center}
 .event-banner:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(255,200,70,0.6)}
 .event-banner::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(255,255,255,0.06) 10px,rgba(255,255,255,0.06) 20px);pointer-events:none}
@@ -50,7 +46,8 @@ button{font-family:inherit}
 .play-hint:hover{color:#fff;background:rgba(255,255,255,0.08)}
 .play-btn{width:100%;height:64px;border-radius:12px;background:linear-gradient(135deg,#00e050,#008a2e);border:2px solid #00ff66;color:#fff;font-size:23px;font-weight:900;letter-spacing:6px;cursor:pointer;transition:all 0.18s;box-shadow:0 0 32px rgba(0,224,80,0.42),inset 0 -3px 0 rgba(0,0,0,0.25);text-shadow:0 1px 3px rgba(0,0,0,0.4)}
 .play-btn:hover{box-shadow:0 0 55px rgba(0,255,102,0.75);transform:translateY(-2px)}
-
+.mp-btn{width:100%;height:44px;border-radius:10px;background:linear-gradient(135deg,#b44cff,#2E86FF);border:2px solid #b44cff;color:#fff;font-size:14px;font-weight:900;letter-spacing:3px;cursor:pointer;transition:all 0.18s;box-shadow:0 0 20px rgba(180,76,255,0.4)}
+.mp-btn:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(180,76,255,0.7)}
 #profileBox{position:fixed;top:14px;left:94px;z-index:62;display:flex;align-items:center;gap:14px;background:var(--panel-bg);padding:10px 20px 10px 10px;border-radius:14px;backdrop-filter:blur(14px);border:1px solid var(--panel-border);box-shadow:0 6px 24px rgba(0,0,0,0.45);min-width:290px}
 .profile-avatar{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid rgba(255,255,255,0.35);box-shadow:0 0 18px rgba(46,134,255,0.35)}
 .profile-name{font-weight:900;font-size:18px;letter-spacing:0.8px;display:flex;align-items:center;gap:8px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.6)}
@@ -59,128 +56,40 @@ button{font-family:inherit}
 .profile-xp-bar{width:190px;height:7px;background:rgba(255,255,255,0.14);border-radius:4px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,0.1)}
 .profile-xp-fill{height:100%;background:linear-gradient(90deg,#00ff88,var(--accent));border-radius:3px;box-shadow:0 0 10px rgba(0,255,136,0.5)}
 .profile-money{font-size:14px;font-weight:900;color:#FFD700;margin-top:4px}
-
 body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{display:none!important}
-
 .screen{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(10,15,30,0.82),rgba(0,0,0,0.95));backdrop-filter:blur(5px);padding-left:94px;padding-right:308px}
-#loadingScreen,#endScreen,#buyScreen,#caseResultModal,#promoModal{padding:0;z-index:85}
+#loadingScreen,#endScreen,#buyScreen,#caseResultModal,#promoModal,#mpModal{padding:0;z-index:85}
 .btn{min-width:190px;padding:12px 24px;font-size:14px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#fff;background:rgba(255,255,255,0.07);border:2px solid rgba(46,134,255,0.45);border-radius:10px;cursor:pointer;transition:all 0.18s;backdrop-filter:blur(8px)}
 .btn:hover{background:rgba(46,134,255,0.25);border-color:var(--accent);box-shadow:0 0 26px rgba(46,134,255,0.45);transform:translateY(-2px)}
 .btn.primary{background:linear-gradient(135deg,rgba(46,134,255,0.35),rgba(255,59,59,0.25));border-color:var(--accent)}
 .btn:disabled{opacity:0.5;cursor:default;transform:none;box-shadow:none}
-.settings-content,.controls-content,.buy-content,.modal-content,.cases-content,.mode-content,.inv-content{background:rgba(10,15,30,0.97);border:2px solid rgba(46,134,255,0.5);border-radius:16px;padding:28px 36px;min-width:540px;max-width:900px;backdrop-filter:blur(14px);box-shadow:0 0 50px rgba(46,134,255,0.25)}
-.settings-content h2,.controls-content h2,.buy-content h2,.modal-content h2,.cases-content h2,.mode-content h2,.inv-content h2{text-align:center;margin-bottom:18px;letter-spacing:4px;font-size:20px}
+.settings-content,.controls-content,.buy-content,.modal-content,.cases-content,.mode-content,.inv-content,.mp-content{background:rgba(10,15,30,0.97);border:2px solid rgba(46,134,255,0.5);border-radius:16px;padding:28px 36px;min-width:540px;max-width:900px;backdrop-filter:blur(14px);box-shadow:0 0 50px rgba(46,134,255,0.25)}
+.settings-content h2,.controls-content h2,.buy-content h2,.modal-content h2,.cases-content h2,.mode-content h2,.inv-content h2,.mp-content h2{text-align:center;margin-bottom:18px;letter-spacing:4px;font-size:20px}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:15px}
 .setting-row label{font-size:13px;color:#c8d4e8;min-width:170px}
 .setting-row input[type=range]{flex:1;accent-color:var(--accent)}
 .setting-row .val{min-width:50px;text-align:right;font-weight:800;color:var(--accent)}
 .setting-row select{padding:6px 12px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:6px;color:#fff;font-size:13px;cursor:pointer}
 .setting-row select option{background:#0a0f1e}
-.settings-buttons,.controls-buttons,.buy-buttons,.modal-buttons,.cases-buttons,.mode-buttons,.inv-buttons{display:flex;gap:10px;justify-content:center;margin-top:20px}
-.control-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:13px}
-.control-row .key{background:rgba(46,134,255,0.22);padding:3px 10px;border-radius:6px;font-weight:800;color:var(--accent);border:1px solid rgba(46,134,255,0.45);min-width:80px;text-align:center}
-.control-row .desc{color:#c8d4e8}
-.buy-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.buy-card{padding:14px 10px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:12px;cursor:pointer;text-align:center;transition:all 0.16s;position:relative}
-.buy-card:hover{border-color:var(--accent);background:rgba(46,134,255,0.14);transform:translateY(-2px)}
-.buy-card .bi{font-size:30px;margin-bottom:6px}
-.buy-card .bn{font-size:12px;font-weight:900;letter-spacing:0.7px}
-.buy-card .bp{font-size:13px;color:#FFD700;margin-top:6px;font-weight:900}
-.buy-card .bd{font-size:10px;color:#9bb0d0;margin-top:3px}
-.buy-cat{font-size:11px;letter-spacing:2px;color:var(--accent);margin:12px 0 8px;font-weight:900;text-transform:uppercase}
-.modal-body{font-size:14px;line-height:1.65;color:#c8d4e8;max-height:58vh;overflow-y:auto;padding-right:6px}
-.shop-item-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin-bottom:8px}
-.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.theme-card{padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,0.14);cursor:pointer;text-align:center;background:rgba(255,255,255,0.04);transition:all 0.16s}
-.theme-card:hover{transform:translateY(-2px)}
-.theme-card.selected{border-color:#00ff88;box-shadow:0 0 20px rgba(0,255,136,0.4)}
-.theme-swatch{height:44px;border-radius:8px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.2)}
-.theme-name{font-size:12px;font-weight:800}
-
-.inv-tabs{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
-.inv-tab{padding:10px 16px;border-radius:10px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.12);color:#9bb0d0;font-weight:800;letter-spacing:1.2px;cursor:pointer;font-size:12.5px;transition:all 0.16s}
-.inv-tab:hover{color:#fff;border-color:rgba(46,134,255,0.6)}
-.inv-tab.active{background:rgba(46,134,255,0.28);color:#fff;border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.5)}
-.inv-money{text-align:center;font-size:16px;font-weight:900;color:#FFD700;margin-bottom:8px;letter-spacing:1px}
-.inv-hint{text-align:center;font-size:11.5px;color:#8aa4c8;margin-bottom:14px}
-.inv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-height:52vh;overflow-y:auto;padding-right:6px}
-.inv-card{padding:12px;border-radius:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);text-align:center;display:flex;flex-direction:column;gap:6px;transition:all 0.16s}
-.inv-card:hover{transform:translateY(-2px)}
-.inv-card.owned{border-color:rgba(0,255,136,0.55);background:rgba(0,255,136,0.06);box-shadow:0 0 18px rgba(0,255,136,0.15)}
-.inv-preview{width:100%;height:84px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);display:block}
-.inv-skin-preview{width:100%;height:84px;border-radius:8px;border:1px solid rgba(255,255,255,0.12)}
-.inv-name{font-size:13px;font-weight:900;letter-spacing:0.7px}
-.inv-stats{font-size:10.5px;color:#9bb0d0;line-height:1.4}
-.inv-state{font-size:12px;font-weight:900;letter-spacing:0.5px}
-.inv-state.ok{color:#00ff88}
-.inv-state.price{color:#FFD700}
-.inv-state.case{color:#c77dff}
-.inv-btn{margin-top:auto;padding:8px 12px;border-radius:8px;border:2px solid var(--accent);background:rgba(46,134,255,0.22);color:#fff;font-weight:800;font-size:11.5px;letter-spacing:0.7px;cursor:pointer;transition:all 0.15s}
-.inv-btn:hover{background:rgba(46,134,255,0.4);box-shadow:0 0 16px rgba(46,134,255,0.45)}
-.inv-btn:disabled{opacity:0.85;cursor:default;border-color:rgba(0,255,136,0.5);background:rgba(0,255,136,0.1);box-shadow:none}
-.inv-btn.fail{border-color:#FF3B3B;background:rgba(255,59,59,0.22)}
-
-.cases-money{text-align:center;font-size:18px;font-weight:900;color:#FFD700;margin-bottom:14px;letter-spacing:1px}
-.cases-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-height:56vh;overflow-y:auto;padding-right:6px}
-.case-card{padding:14px;border-radius:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.14);text-align:center;transition:all 0.18s;display:flex;flex-direction:column;align-items:center;gap:6px}
-.case-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 26px rgba(0,0,0,0.4)}
-.case-icon{width:76px;height:76px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:inset 0 -4px 0 rgba(0,0,0,0.25);border:2px solid rgba(255,255,255,0.25)}
-.case-name{font-size:13px;font-weight:900;letter-spacing:1px}
-.case-drops{font-size:10.5px;color:#9bb0d0;line-height:1.5;min-height:32px}
-.case-price{font-size:15px;font-weight:900;color:#FFD700}
-.case-card .btn{min-width:110px;padding:7px 14px;font-size:11.5px}
-
-.case-roulette-wrap{position:relative;height:118px;overflow:hidden;border-radius:12px;border:2px solid rgba(46,134,255,0.45);background:rgba(0,0,0,0.4);margin:10px 0}
-.case-roulette-marker{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#FFD700;box-shadow:0 0 14px #FFD700;z-index:3;transform:translateX(-50%);pointer-events:none}
-.case-roulette-marker::before,.case-roulette-marker::after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:8px solid transparent}
-.case-roulette-marker::before{top:-2px;border-top-color:#FFD700}
-.case-roulette-marker::after{bottom:-2px;border-bottom-color:#FFD700}
-.case-roulette-strip{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;will-change:transform}
-.roulette-item{width:96px;flex:0 0 96px;height:94px;margin:0 4px;border-radius:8px;background:rgba(255,255,255,0.06);border:2px solid #555;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;color:#fff;text-align:center;padding:4px;overflow:hidden}
-.roulette-item .ri-icon{font-size:28px;line-height:1.1}
-.roulette-item .ri-name{font-weight:800;letter-spacing:0.3px;margin-top:3px;font-size:9.5px}
-.roulette-item.rarity-common{border-color:#7a8a9a}
-.roulette-item.rarity-rare{border-color:#2E86FF;box-shadow:inset 0 0 10px rgba(46,134,255,0.35)}
-.roulette-item.rarity-epic{border-color:#b44cff;box-shadow:inset 0 0 10px rgba(180,76,255,0.4)}
-.roulette-item.rarity-legendary{border-color:#FFD700;box-shadow:inset 0 0 14px rgba(255,215,0,0.5)}
-
-.case-drop{text-align:center;padding:16px;border-radius:14px;background:rgba(46,134,255,0.1);border:2px solid var(--accent);margin:12px 0}
-.case-drop .cd-ico{font-size:52px}
-.case-drop .cd-name{font-size:20px;font-weight:900;color:#fff;letter-spacing:2px;margin-top:6px}
-.case-drop .cd-stat{font-size:12.5px;color:#9bb0d0;margin-top:5px}
-.case-drop.duplicate{background:rgba(255,59,59,0.12);border-color:#FF3B3B}
-.case-drop.new{background:rgba(0,255,136,0.12);border-color:#00ff88;box-shadow:0 0 40px rgba(0,255,136,0.45)}
-
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.mode-card{padding:20px;border-radius:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.14);cursor:pointer;transition:all 0.16s;text-align:center}
-.mode-card:hover{border-color:var(--accent);transform:translateY(-2px);background:rgba(46,134,255,0.12)}
-.mode-card.selected{border-color:#00ff88;box-shadow:0 0 24px rgba(0,255,136,0.45);background:rgba(0,255,136,0.09)}
-.mode-card .mi{font-size:44px;margin-bottom:8px}
-.mode-card .mn{font-size:15px;font-weight:900;letter-spacing:1.5px;margin-bottom:6px}
-.mode-card .md{font-size:11.5px;color:#9bb0d0;line-height:1.5}
-
-#promoInput{width:100%;padding:12px 14px;border-radius:10px;border:2px solid rgba(46,134,255,0.5);background:rgba(255,255,255,0.07);color:#fff;font-size:15px;font-weight:700;letter-spacing:1.5px;text-align:center;outline:none}
-#promoInput:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.45)}
-
-#secretPanel{position:fixed;top:12px;right:12px;bottom:12px;width:344px;z-index:95;background:rgba(7,11,19,0.97);border:2px solid rgba(255,70,70,0.55);border-radius:14px;box-shadow:0 0 44px rgba(255,40,40,0.28);display:flex;flex-direction:column;backdrop-filter:blur(16px)}
-.sp-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.1);font-weight:900;letter-spacing:2px;font-size:12px;color:#ff8a8a}
-.sp-x{background:none;border:none;color:#fff;font-size:17px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:6px}
-.sp-x:hover{background:rgba(255,255,255,0.12)}
-.sp-body{padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.sp-sec{display:flex;flex-direction:column;gap:8px}
-.sp-title{font-size:10.5px;letter-spacing:2px;color:#ff8a8a;font-weight:900;text-transform:uppercase}
-.sp-skins{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.sp-skin{height:46px;border-radius:8px;border:2px solid rgba(255,255,255,0.16);cursor:pointer;color:#fff;font-size:10.5px;font-weight:800;text-shadow:0 1px 3px #000;padding:5px;display:flex;align-items:flex-end;justify-content:center;transition:all 0.15s}
-.sp-skin:hover{border-color:#fff}
-.sp-skin.active{border-color:#00ff88;box-shadow:0 0 16px rgba(0,255,136,0.55)}
-.sp-btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#dfe8f5;font-weight:700;font-size:11.5px;letter-spacing:0.5px;cursor:pointer;text-align:left;transition:all 0.15s}
-.sp-btn:hover{background:rgba(255,255,255,0.14)}
-.sp-btn.toggle.on{border-color:#00ff88;background:rgba(0,255,136,0.16);color:#00ff88}
-.sp-btn.toggle.on::after{content:' ✓'}
-
-#toast{position:fixed;bottom:112px;left:50%;transform:translateX(-50%) translateY(10px);padding:10px 20px;background:rgba(6,12,22,0.92);border:2px solid var(--accent);border-radius:10px;font-size:13px;font-weight:800;letter-spacing:1px;color:#fff;opacity:0;pointer-events:none;transition:all 0.2s;z-index:90;box-shadow:0 0 22px rgba(46,134,255,0.4)}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
+.settings-buttons,.controls-buttons,.buy-buttons,.modal-buttons,.cases-buttons,.mode-buttons,.inv-buttons,.mp-buttons{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.mp-tabs{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+.mp-tab{padding:10px 22px;border-radius:10px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.12);color:#9bb0d0;font-weight:800;letter-spacing:1.2px;cursor:pointer;font-size:12.5px;transition:all 0.16s}
+.mp-tab:hover{color:#fff;border-color:rgba(46,134,255,0.6)}
+.mp-tab.active{background:rgba(46,134,255,0.28);color:#fff;border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.5)}
+.mp-input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid rgba(46,134,255,0.5);background:rgba(255,255,255,0.07);color:#fff;font-size:15px;font-weight:700;letter-spacing:1.5px;text-align:center;outline:none;margin-bottom:12px}
+.mp-input:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(46,134,255,0.45)}
+.mp-room-code{font-size:48px;font-weight:900;letter-spacing:8px;color:#FFD700;text-align:center;margin:16px 0;text-shadow:0 0 20px rgba(255,215,0,0.6);font-family:monospace}
+.mp-players-list{max-height:240px;overflow-y:auto;margin:12px 0}
+.mp-player-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin-bottom:6px}
+.mp-player-row .name{font-weight:800;font-size:14px}
+.mp-player-row .host{color:#FFD700;font-size:10px;letter-spacing:1px}
+.mp-player-row .team-badge{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:900;letter-spacing:1px}
+.mp-player-row .team-badge.blue{background:rgba(46,134,255,0.3);color:#2E86FF}
+.mp-player-row .team-badge.red{background:rgba(255,59,59,0.3);color:#FF3B3B}
+.mp-status{text-align:center;padding:10px;font-size:12px;color:#9bb0d0;letter-spacing:1px}
+.mp-status.ok{color:#00ff88}
+.mp-status.err{color:#FF3B3B}
+.mp-hint{text-align:center;font-size:11px;color:#8aa4c8;margin-top:8px;line-height:1.5}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 .hud-top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px}
 .score-box{display:flex;align-items:center;gap:10px;padding:6px 16px;background:rgba(0,0,0,0.62);border-radius:10px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.13)}
@@ -196,6 +105,10 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 .timer{font-size:16px;font-weight:800;color:#dfe8f5;letter-spacing:2px;background:rgba(0,0,0,0.52);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.1)}
 .money-hud{font-size:14px;font-weight:900;color:#FFD700;padding:6px 12px;background:rgba(0,0,0,0.58);border-radius:8px;border:1px solid rgba(255,215,0,0.45)}
 .mode-hud{font-size:10px;letter-spacing:2px;color:#9bb0d0;padding:4px 10px;background:rgba(0,0,0,0.5);border-radius:6px;border:1px solid rgba(255,255,255,0.1);text-transform:uppercase;font-weight:800}
+.mp-players-hud{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,0.5);padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:700;max-width:180px}
+.mp-players-hud .mph-row{display:flex;align-items:center;gap:6px}
+.mp-players-hud .mph-dot{width:8px;height:8px;border-radius:50%;background:#00ff88}
+.mp-players-hud .mph-dot.dead{background:#FF3B3B}
 .hud-bottom-left{position:absolute;bottom:20px;left:20px}
 .hp-bar{width:240px;height:24px;background:rgba(0,0,0,0.58);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);position:relative}
 .hp-fill{height:100%;background:linear-gradient(90deg,#00ff88,#2E86FF);transition:width 0.15s}
@@ -210,7 +123,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 .ammo-reserve{font-size:18px;color:#9bb0d0;font-weight:700}
 .weapon-name{font-size:12px;letter-spacing:2px;color:#dfe8f5;text-transform:uppercase;margin-bottom:4px;font-weight:800}
 .weapon-slots{font-size:9.5px;color:#8aa4c8;margin-top:5px;letter-spacing:0.7px;line-height:1.5;max-width:260px}
-
 #crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;transition:all 0.08s}
 .ch-line{position:absolute;background:#fff;box-shadow:0 0 4px rgba(0,0,0,0.85)}
 .ch-t{width:2px;height:10px;left:-1px;top:-14px}
@@ -225,7 +137,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 #crosshair.ads .ch-l{left:-9px}
 #crosshair.ads .ch-r{left:3px}
 #crosshair.scope .ch-line{display:none}
-
 #minimap{position:absolute;top:18px;left:18px;width:176px;height:176px;border-radius:12px;border:2px solid rgba(255,255,255,0.24);background:rgba(8,14,24,0.78);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,0.45)}
 #killfeed{position:absolute;top:18px;right:18px;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .kill-entry{padding:5px 11px;background:rgba(0,0,0,0.7);border-radius:6px;font-size:12px;font-weight:700;border-left:3px solid #2E86FF;animation:killIn 0.25s ease-out}
@@ -233,7 +144,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 .kill-entry .k-blue{color:#2E86FF}
 .kill-entry .k-red{color:#FF3B3B}
 @keyframes killIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-
 #scoreboard{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:70;background:rgba(10,15,30,0.96);border:2px solid rgba(46,134,255,0.5);border-radius:14px;padding:22px 30px;min-width:480px;backdrop-filter:blur(12px)}
 #scoreboard h2{text-align:center;margin-bottom:12px;letter-spacing:4px;font-size:18px}
 #scoreboard table{width:100%;border-collapse:collapse}
@@ -242,12 +152,10 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 #scoreboard .team-blue{color:#2E86FF;font-weight:800}
 #scoreboard .team-red{color:#FF3B3B;font-weight:800}
 #scoreboard tr.me{background:rgba(46,134,255,0.16)}
-
 #loadingScreen .loading-content{text-align:center}
 .loading-bar{width:380px;height:7px;background:rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;margin:18px auto}
 .loading-fill{height:100%;background:linear-gradient(90deg,#2E86FF,#00E5FF);transition:width 0.15s}
 .loading-text{font-size:13px;letter-spacing:3px;color:#8aa4c8}
-
 #endScreen .end-content{text-align:center}
 .end-title{font-size:72px;font-weight:900;letter-spacing:8px;margin-bottom:18px}
 .end-title.victory{color:#2E86FF;text-shadow:0 0 40px rgba(46,134,255,0.8)}
@@ -256,31 +164,24 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 .stat-box{padding:18px 26px;background:rgba(255,255,255,0.06);border-radius:10px;border:1px solid rgba(255,255,255,0.12)}
 .stat-value{font-size:32px;font-weight:900;color:#fff}
 .stat-label{font-size:10px;letter-spacing:2px;color:#8aa4c8;margin-top:4px;text-transform:uppercase}
-
 #deathOverlay{position:fixed;inset:0;z-index:15;background:radial-gradient(ellipse at center,rgba(255,59,59,0.16),rgba(0,0,0,0.72));display:flex;align-items:center;justify-content:center;pointer-events:none}
 .death-text{font-size:48px;font-weight:900;color:#FF3B3B;text-shadow:0 0 40px rgba(255,59,59,0.8);letter-spacing:6px}
 .respawn-timer{font-size:18px;color:#fff;margin-top:20px;letter-spacing:3px;text-align:center}
-
 #hitmarker{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity 0.08s;width:0;height:0}
 #hitmarker.show{opacity:1}
 #hitmarker::before,#hitmarker::after{content:'';position:absolute;width:18px;height:2.5px;background:#fff;box-shadow:0 0 6px #000}
 #hitmarker::before{transform:rotate(45deg);left:-9px;top:-1px}
 #hitmarker::after{transform:rotate(-45deg);left:-9px;top:-1px}
-
 #damageVignette{position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(255,0,0,0.38) 100%);opacity:0;transition:opacity 0.2s}
 #damageVignette.show{opacity:1}
-
 #hintOverlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-bottom:90px;pointer-events:none}
 .hint-box{padding:10px 22px;background:rgba(6,12,22,0.82);border:1.5px solid var(--accent);border-radius:10px;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#fff;box-shadow:0 0 22px rgba(46,134,255,0.45);backdrop-filter:blur(8px);text-align:center}
 .hint-box small{display:block;font-size:10.5px;letter-spacing:0.8px;color:#9bb0d0;margin-top:4px;font-weight:600;text-transform:none}
-
 #warmupOverlay{position:fixed;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .warmup-box{text-align:center;padding:22px 42px;background:rgba(0,0,0,0.78);border:2px solid #FFD700;border-radius:12px;backdrop-filter:blur(8px)}
 .warmup-box .wt{font-size:30px;font-weight:900;color:#FFD700;letter-spacing:6px;text-shadow:0 0 20px rgba(255,215,0,0.6)}
 .warmup-box .ws{font-size:13px;color:#9bb0d0;letter-spacing:3px;margin-top:8px}
 .warmup-box .wc{font-size:44px;font-weight:900;color:#fff;margin-top:10px}
-
-/* ============ ТАЧ-УПРАВЛЕНИЕ ============ */
 #touchControls{position:fixed;inset:0;z-index:20;pointer-events:none}
 #touchControls > *{pointer-events:auto}
 #joyBase{position:absolute;left:24px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(10,20,35,0.42);border:2px solid rgba(255,255,255,0.22);touch-action:none;box-shadow:0 0 22px rgba(0,0,0,0.45)}
@@ -297,8 +198,6 @@ body.in-match #sidebar,body.in-match #rightPanel,body.in-match #profileBox{displ
 .tbtn.reload{grid-column:1;grid-row:3;font-size:22px}
 .tbtn.weapon{grid-column:2;grid-row:3;font-size:20px}
 .tbtn.buy{grid-column:1;grid-row:1;font-size:20px;border-color:rgba(255,215,0,0.55)}
-
-/* Компактный HUD для телефона */
 body.touch .hud-top{top:8px;gap:8px;transform:translateX(-50%) scale(0.85);transform-origin:top center}
 body.touch #minimap{width:120px;height:120px;top:10px;left:10px}
 body.touch .hud-bottom-left{bottom:174px;left:18px}
@@ -311,7 +210,7 @@ body.touch .weapon-slots{display:none}
 body.touch #killfeed{top:10px;right:10px}
 body.touch .kill-entry{font-size:10px;padding:3px 8px}
 body.touch .screen{padding:0;padding-top:0}
-body.touch .settings-content,body.touch .controls-content,body.touch .buy-content,body.touch .modal-content,body.touch .cases-content,body.touch .mode-content,body.touch .inv-content{min-width:auto;width:92vw;max-width:640px;padding:18px 16px;max-height:92vh;overflow-y:auto}
+body.touch .settings-content,body.touch .controls-content,body.touch .buy-content,body.touch .modal-content,body.touch .cases-content,body.touch .mode-content,body.touch .inv-content,body.touch .mp-content{min-width:auto;width:92vw;max-width:640px;padding:18px 16px;max-height:92vh;overflow-y:auto}
 body.touch .inv-grid,body.touch .cases-grid{grid-template-columns:repeat(2,1fr);gap:10px}
 body.touch .buy-grid{grid-template-columns:repeat(2,1fr)}
 body.touch .btn{min-width:140px;padding:10px 16px;font-size:12px;letter-spacing:2px}
@@ -323,320 +222,638 @@ body.touch .end-title{font-size:44px;letter-spacing:4px}
 body.touch .end-stats{gap:10px;margin:18px 0 22px}
 body.touch .stat-box{padding:12px 10px}
 body.touch .stat-value{font-size:24px}
-body.touch .settings-buttons .btn,body.touch .buy-buttons .btn,body.touch .cases-buttons .btn,body.touch .controls-buttons .btn,body.touch .inv-buttons .btn,body.touch .mode-buttons .btn{min-width:110px}
+body.touch .settings-buttons .btn,body.touch .buy-buttons .btn,body.touch .cases-buttons .btn,body.touch .controls-buttons .btn,body.touch .inv-buttons .btn,body.touch .mode-buttons .btn,body.touch .mp-buttons .btn{min-width:110px}
 </style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
-
 <div id="sidebar">
-  <div class="sidebar-logo" id="sbLogo">NS</div>
-  <button class="sidebar-btn active" id="sbPlay">▶<span class="sb-tip">Игра</span></button>
-  <button class="sidebar-btn" id="sbCases">📦<span class="sb-tip">Кейсы</span></button>
-  <button class="sidebar-btn" id="sbInv">🎒<span class="sb-tip">Инвентарь и магазин</span></button>
-  <button class="sidebar-btn" id="sbTheme">🌓<span class="sb-tip">Настройки темы</span></button>
-  <button class="sidebar-btn" id="sbSettings">⚙️<span class="sb-tip">Настройки</span></button>
-  <button class="sidebar-btn" id="sbControls">⌨️<span class="sb-tip">Управление</span></button>
-  <div class="sidebar-spacer"></div>
-  <button class="sidebar-btn" id="sbChat"><span class="badge"></span>💬<span class="sb-tip">Чат команды</span></button>
+<div class="sidebar-logo" id="sbLogo">NS</div>
+<button class="sidebar-btn active" id="sbPlay">▶<span class="sb-tip">Игра</span></button>
+<button class="sidebar-btn" id="sbMultiplayer">🌐<span class="sb-tip">Мультиплеер</span></button>
+<button class="sidebar-btn" id="sbCases">📦<span class="sb-tip">Кейсы</span></button>
+<button class="sidebar-btn" id="sbInv">🎒<span class="sb-tip">Инвентарь</span></button>
+<button class="sidebar-btn" id="sbTheme">🌓<span class="sb-tip">Тема</span></button>
+<button class="sidebar-btn" id="sbSettings">⚙️<span class="sb-tip">Настройки</span></button>
+<button class="sidebar-btn" id="sbControls">⌨️<span class="sb-tip">Управление</span></button>
+<div class="sidebar-spacer"></div>
+<button class="sidebar-btn" id="sbChat"><span class="badge"></span>💬<span class="sb-tip">Чат</span></button>
 </div>
-
 <div id="rightPanel">
-  <div class="currency-row">
-    <div class="currency" id="curMoneyBox">
-      <span class="c-left"><span class="c-ico">$</span><span id="currencyMoney">500</span></span>
-      <span class="plus" id="plusMoney">+</span>
-    </div>
-    <div class="currency" id="curCoinBox">
-      <span class="c-left"><span class="c-ico">C</span><span>121.88</span></span>
-      <span class="plus" id="plusCoin">+</span>
-    </div>
-  </div>
-  <div class="event-banner" id="btnMarketplace">
-    <div class="em">🥇</div>
-    <div class="et">To Marketplace</div>
-    <div class="es">ЗОЛОТЫЕ СЛИТКИ</div>
-  </div>
-  <div class="event-row">
-    <div class="event-btn" id="btnEvents"><span>🎁</span>EVENTS</div>
-    <div class="event-btn" id="btnPass"><span>🏆</span>COMMANDER PASS</div>
-  </div>
-  <div class="event-shop" id="btnShop">
-    <div class="et">Go Shopping</div>
-    <div class="em">🛒</div>
-  </div>
-  <div class="play-area">
-    <div class="play-hint" id="modeHint">РЕЖИМ: КОМАНДНЫЙ БОЙ</div>
-    <button class="play-btn" id="lobbyPlayBtn">PLAY</button>
-  </div>
+<div class="currency-row">
+<div class="currency" id="curMoneyBox">
+<span class="c-left"><span class="c-ico">$</span><span id="currencyMoney">500</span></span>
+<span class="plus" id="plusMoney">+</span>
+</div>
+<div class="currency" id="curCoinBox">
+<span class="c-left"><span class="c-ico">C</span><span>121.88</span></span>
+<span class="plus" id="plusCoin">+</span>
+</div>
+</div>
+<div class="event-banner" id="btnMarketplace">
+<div class="em">🥇</div>
+<div class="et">To Marketplace</div>
+<div class="es">ЗОЛОТЫЕ СЛИТКИ</div>
+</div>
+<div class="event-row">
+<div class="event-btn" id="btnEvents"><span>🎁</span>EVENTS</div>
+<div class="event-btn" id="btnPass"><span>🏆</span>COMMANDER PASS</div>
+</div>
+<div class="event-shop" id="btnShop">
+<div class="et">Go Shopping</div>
+<div class="em">🛒</div>
+</div>
+<div class="play-area">
+<div class="play-hint" id="modeHint">РЕЖИМ: КОМАНДНЫЙ БОЙ</div>
+<button class="play-btn" id="lobbyPlayBtn">PLAY</button>
+<button class="mp-btn" id="lobbyMpBtn">🌐 МУЛЬТИПЛЕЕР</button>
+</div>
+</div>
+<div id="profileBox">
+<div class="profile-avatar">🎯</div>
+<div>
+<div class="profile-name">[NCORE] FRZ <span class="profile-lv">LVL 73</span></div>
+<div class="profile-xp">XP: 4850 / 6000</div>
+<div class="profile-xp-bar"><div class="profile-xp-fill" style="width:80.8%"></div></div>
+<div class="profile-money">$ <span id="profileMoney">500</span></div>
+</div>
 </div>
 
-<div id="profileBox">
-  <div class="profile-avatar">🎯</div>
-  <div>
-    <div class="profile-name">[NCORE] FRZ <span class="profile-lv">LVL 73</span></div>
-    <div class="profile-xp">XP: 4850 / 6000</div>
-    <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:80.8%"></div></div>
-    <div class="profile-money">$ <span id="profileMoney">500</span></div>
-  </div>
+<div id="mpModal" class="screen hidden">
+<div class="mp-content">
+<h2>🌐 МУЛЬТИПЛЕЕР</h2>
+<div class="mp-tabs">
+<button class="mp-tab active" id="mpTabCreate">СОЗДАТЬ</button>
+<button class="mp-tab" id="mpTabJoin">ПРИСОЕДИНИТЬСЯ</button>
+</div>
+<div id="mpCreatePanel">
+<input class="mp-input" id="mpNickname" placeholder="ВАШ НИК" maxlength="16" value="Player">
+<select class="mp-input" id="mpMode" style="cursor:pointer">
+<option value="tdm">КОМАНДНЫЙ БОЙ (до 30 фрагов)</option>
+<option value="domination">ЗАХВАТ ТОЧЕК (до 400 очков)</option>
+</select>
+<button class="btn primary" id="mpCreateBtn" style="width:100%">СОЗДАТЬ КОМНАТУ</button>
+<div class="mp-hint">Вы станете хостом — ваш клиент управляет физикой и ботами. Другие игроки подключаются по коду.</div>
+</div>
+<div id="mpJoinPanel" class="hidden">
+<input class="mp-input" id="mpJoinCode" placeholder="КОД КОМНАТЫ (6 символов)" maxlength="6" style="text-transform:uppercase">
+<input class="mp-input" id="mpJoinNick" placeholder="ВАШ НИК" maxlength="16" value="Player">
+<button class="btn primary" id="mpJoinBtn" style="width:100%">ВОЙТИ</button>
+<div class="mp-hint">Попросите у друга код комнаты (6 букв/цифр).</div>
+</div>
+<div id="mpRoomPanel" class="hidden">
+<div class="mp-status ok" id="mpRoomStatus">Ожидание игроков...</div>
+<div class="mp-room-code" id="mpRoomCode">------</div>
+<div style="text-align:center;font-size:11px;color:#9bb0d0;margin-bottom:10px">Поделитесь этим кодом с друзьями</div>
+<div class="mp-players-list" id="mpPlayersList"></div>
+<div class="mp-buttons">
+<button class="btn primary" id="mpStartBtn">СТАРТ</button>
+<button class="btn" id="mpLeaveBtn">ВЫЙТИ</button>
+</div>
+</div>
+<div class="mp-buttons"><button class="btn" id="mpCloseBtn">Закрыть</button></div>
+</div>
 </div>
 
 <div id="settingsScreen" class="screen hidden">
-  <div class="settings-content">
-    <h2>НАСТРОЙКИ</h2>
-    <div class="setting-row"><label>Чувствительность</label><input type="range" id="setSensitivity" min="0.2" max="3" step="0.1" value="1"><span class="val" id="valSensitivity">1.0</span></div>
-    <div class="setting-row"><label>Громкость звука</label><input type="range" id="setVolume" min="0" max="1" step="0.05" value="0.5"><span class="val" id="valVolume">50%</span></div>
-    <div class="setting-row"><label>Поле зрения (FOV)</label><input type="range" id="setFov" min="60" max="110" step="1" value="80"><span class="val" id="valFov">80°</span></div>
-    <div class="setting-row"><label>Качество графики</label>
-      <select id="setQuality"><option value="low">Низкое</option><option value="medium" selected>Среднее</option><option value="high">Высокое</option></select>
-    </div>
-    <div class="settings-buttons"><button class="btn" id="btnSettingsBack">Назад</button></div>
-  </div>
+<div class="settings-content">
+<h2>НАСТРОЙКИ</h2>
+<div class="setting-row"><label>Чувствительность</label><input type="range" id="setSensitivity" min="0.2" max="3" step="0.1" value="1"><span class="val" id="valSensitivity">1.0</span></div>
+<div class="setting-row"><label>Громкость звука</label><input type="range" id="setVolume" min="0" max="1" step="0.05" value="0.5"><span class="val" id="valVolume">50%</span></div>
+<div class="setting-row"><label>Поле зрения (FOV)</label><input type="range" id="setFov" min="60" max="110" step="1" value="80"><span class="val" id="valFov">80°</span></div>
+<div class="setting-row"><label>Качество графики</label>
+<select id="setQuality"><option value="low">Низкое</option><option value="medium" selected>Среднее</option><option value="high">Высокое</option></select>
 </div>
-
+<div class="settings-buttons"><button class="btn" id="btnSettingsBack">Назад</button></div>
+</div>
+</div>
 <div id="inventoryScreen" class="screen hidden">
-  <div class="inv-content">
-    <h2>ИНВЕНТАРЬ</h2>
-    <div class="inv-tabs">
-      <button class="inv-tab active" id="invTabGuns">🔫 ОРУЖИЕ</button>
-      <button class="inv-tab" id="invTabKnives">🔪 НОЖИ</button>
-      <button class="inv-tab" id="invTabSkins">🎨 СКИНЫ</button>
-    </div>
-    <div class="inv-money">Баланс: $<span id="invMoney">500</span></div>
-    <div class="inv-hint" id="invHint"></div>
-    <div class="inv-grid" id="invGrid"></div>
-    <div class="inv-buttons"><button class="btn" id="btnInvBack">Назад</button></div>
-  </div>
+<div class="inv-content">
+<h2>ИНВЕНТАРЬ</h2>
+<div class="inv-tabs">
+<button class="inv-tab active" id="invTabGuns">🔫 ОРУЖИЕ</button>
+<button class="inv-tab" id="invTabKnives">🔪 НОЖИ</button>
+<button class="inv-tab" id="invTabSkins">🎨 СКИНЫ</button>
 </div>
-
+<div class="inv-money">Баланс: $<span id="invMoney">500</span></div>
+<div class="inv-hint" id="invHint"></div>
+<div class="inv-grid" id="invGrid"></div>
+<div class="inv-buttons"><button class="btn" id="btnInvBack">Назад</button></div>
+</div>
+</div>
 <div id="casesScreen" class="screen hidden">
-  <div class="cases-content">
-    <h2>КЕЙСЫ</h2>
-    <div class="cases-money">Баланс: $<span id="casesMoney">500</span></div>
-    <div class="cases-grid" id="casesGrid"></div>
-    <div class="cases-buttons"><button class="btn" id="btnCasesBack">Назад</button></div>
-  </div>
+<div class="cases-content">
+<h2>КЕЙСЫ</h2>
+<div class="cases-money">Баланс: $<span id="casesMoney">500</span></div>
+<div class="cases-grid" id="casesGrid"></div>
+<div class="cases-buttons"><button class="btn" id="btnCasesBack">Назад</button></div>
 </div>
-
+</div>
 <div id="controlsScreen" class="screen hidden">
-  <div class="controls-content">
-    <h2>УПРАВЛЕНИЕ</h2>
-    <div id="controlsPC">
-      <div class="control-row"><span class="desc">Движение</span><span class="key">W A S D</span></div>
-      <div class="control-row"><span class="desc">Обзор</span><span class="key">Мышь</span></div>
-      <div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">ЛКМ</span></div>
-      <div class="control-row"><span class="desc">Прицеливание</span><span class="key">ПКМ</span></div>
-      <div class="control-row"><span class="desc">Перезарядка</span><span class="key">R</span></div>
-      <div class="control-row"><span class="desc">Смена оружия</span><span class="key">1 - 7 / 8-0 K</span></div>
-      <div class="control-row"><span class="desc">Бег / Прыжок / Присед</span><span class="key">Shift · Space · C</span></div>
-      <div class="control-row"><span class="desc">Закуп</span><span class="key">B</span></div>
-      <div class="control-row"><span class="desc">Таблица счёта</span><span class="key">Tab</span></div>
-    </div>
-    <div id="controlsTouch" class="hidden">
-      <div class="control-row"><span class="desc">Движение</span><span class="key">Левый джойстик</span></div>
-      <div class="control-row"><span class="desc">Обзор</span><span class="key">Свайп по экрану</span></div>
-      <div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">🔫</span></div>
-      <div class="control-row"><span class="desc">Прицеливание</span><span class="key">🎯</span></div>
-      <div class="control-row"><span class="desc">Прыжок</span><span class="key">⬆</span></div>
-      <div class="control-row"><span class="desc">Присед</span><span class="key">🧎</span></div>
-      <div class="control-row"><span class="desc">Перезарядка</span><span class="key">🔄</span></div>
-      <div class="control-row"><span class="desc">Смена оружия</span><span class="key">🔫➡</span></div>
-      <div class="control-row"><span class="desc">Закуп</span><span class="key">🛒</span></div>
-    </div>
-    <div class="controls-buttons"><button class="btn" id="btnControlsBack">Назад</button></div>
-  </div>
+<div class="controls-content">
+<h2>УПРАВЛЕНИЕ</h2>
+<div id="controlsPC">
+<div class="control-row"><span class="desc">Движение</span><span class="key">W A S D</span></div>
+<div class="control-row"><span class="desc">Обзор</span><span class="key">Мышь</span></div>
+<div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">ЛКМ</span></div>
+<div class="control-row"><span class="desc">Прицеливание</span><span class="key">ПКМ</span></div>
+<div class="control-row"><span class="desc">Перезарядка</span><span class="key">R</span></div>
+<div class="control-row"><span class="desc">Смена оружия</span><span class="key">1 - 7 / 8-0 K</span></div>
+<div class="control-row"><span class="desc">Бег / Прыжок / Присед</span><span class="key">Shift · Space · C</span></div>
+<div class="control-row"><span class="desc">Закуп</span><span class="key">B</span></div>
+<div class="control-row"><span class="desc">Таблица счёта</span><span class="key">Tab</span></div>
 </div>
-
+<div id="controlsTouch" class="hidden">
+<div class="control-row"><span class="desc">Движение</span><span class="key">Левый джойстик</span></div>
+<div class="control-row"><span class="desc">Обзор</span><span class="key">Свайп по экрану</span></div>
+<div class="control-row"><span class="desc">Стрельба / удар</span><span class="key">🔫</span></div>
+<div class="control-row"><span class="desc">Прицеливание</span><span class="key">🎯</span></div>
+<div class="control-row"><span class="desc">Прыжок</span><span class="key">⬆</span></div>
+<div class="control-row"><span class="desc">Присед</span><span class="key">🧎</span></div>
+<div class="control-row"><span class="desc">Перезарядка</span><span class="key">🔄</span></div>
+<div class="control-row"><span class="desc">Смена оружия</span><span class="key">🔫➡</span></div>
+<div class="control-row"><span class="desc">Закуп</span><span class="key">🛒</span></div>
+</div>
+<div class="controls-buttons"><button class="btn" id="btnControlsBack">Назад</button></div>
+</div>
+</div>
 <div id="buyScreen" class="screen hidden">
-  <div class="buy-content">
-    <h2>ЗАКУП <span style="color:#FFD700;font-size:17px;letter-spacing:2px">$<span id="buyMoney">500</span></span></h2>
-    <div id="buyContainer"></div>
-    <div class="buy-buttons"><button class="btn" id="btnBuyClose">Закрыть</button></div>
-  </div>
+<div class="buy-content">
+<h2>ЗАКУП <span style="color:#FFD700;font-size:17px;letter-spacing:2px">$<span id="buyMoney">500</span></span></h2>
+<div id="buyContainer"></div>
+<div class="buy-buttons"><button class="btn" id="btnBuyClose">Закрыть</button></div>
 </div>
-
+</div>
 <div id="modeScreen" class="screen hidden" style="z-index:70">
-  <div class="mode-content">
-    <h2>ВЫБОР РЕЖИМА</h2>
-    <div class="mode-grid" id="modeGrid"></div>
-    <div class="mode-buttons"><button class="btn" id="btnModeClose">Закрыть</button></div>
-  </div>
+<div class="mode-content">
+<h2>ВЫБОР РЕЖИМА</h2>
+<div class="mode-grid" id="modeGrid"></div>
+<div class="mode-buttons"><button class="btn" id="btnModeClose">Закрыть</button></div>
 </div>
-
+</div>
 <div id="modalScreen" class="screen hidden" style="z-index:75">
-  <div class="modal-content">
-    <h2 id="modalTitle">ИНФОРМАЦИЯ</h2>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-buttons"><button class="btn" id="btnModalClose">Закрыть</button></div>
-  </div>
+<div class="modal-content">
+<h2 id="modalTitle">ИНФОРМАЦИЯ</h2>
+<div class="modal-body" id="modalBody"></div>
+<div class="modal-buttons"><button class="btn" id="btnModalClose">Закрыть</button></div>
 </div>
-
+</div>
 <div id="caseResultModal" class="screen hidden">
-  <div class="modal-content">
-    <h2 id="caseResultTitle">РЕЗУЛЬТАТ</h2>
-    <div class="case-roulette-wrap" id="caseRouletteWrap">
-      <div class="case-roulette-marker"></div>
-      <div class="case-roulette-strip" id="caseStrip"></div>
-    </div>
-    <div id="caseResultBody"></div>
-    <div class="modal-buttons"><button class="btn primary" id="btnCaseResultClose">ОК</button></div>
-  </div>
+<div class="modal-content">
+<h2 id="caseResultTitle">РЕЗУЛЬТАТ</h2>
+<div class="case-roulette-wrap" id="caseRouletteWrap">
+<div class="case-roulette-marker"></div>
+<div class="case-roulette-strip" id="caseStrip"></div>
 </div>
-
+<div id="caseResultBody"></div>
+<div class="modal-buttons"><button class="btn primary" id="btnCaseResultClose">ОК</button></div>
+</div>
+</div>
 <div id="promoModal" class="screen hidden">
-  <div class="modal-content" style="min-width:420px;max-width:480px">
-    <h2>ПРОМОКОД</h2>
-    <p style="text-align:center;font-size:12px;color:#9bb0d0;margin-bottom:14px">Введите код, чтобы получить награду</p>
-    <input id="promoInput" placeholder="ВВЕДИТЕ ПРОМОКОД" autocomplete="off">
-    <div class="modal-buttons">
-      <button class="btn primary" id="btnPromoApply">Активировать</button>
-      <button class="btn" id="btnPromoClose">Закрыть</button>
-    </div>
-  </div>
+<div class="modal-content" style="min-width:420px;max-width:480px">
+<h2>ПРОМОКОД</h2>
+<p style="text-align:center;font-size:12px;color:#9bb0d0;margin-bottom:14px">Введите код, чтобы получить награду</p>
+<input id="promoInput" placeholder="ВВЕДИТЕ ПРОМОКОД" autocomplete="off">
+<div class="modal-buttons">
+<button class="btn primary" id="btnPromoApply">Активировать</button>
+<button class="btn" id="btnPromoClose">Закрыть</button>
 </div>
-
+</div>
+</div>
 <div id="secretPanel" class="hidden">
-  <div class="sp-header">
-    <span>⛨ СКРЫТАЯ ПАНЕЛЬ</span>
-    <button id="spClose" class="sp-x">✕</button>
-  </div>
-  <div class="sp-body">
-    <div class="sp-sec">
-      <div class="sp-title">ОФОРМЛЕНИЕ / СКИНЫ</div>
-      <div class="sp-skins" id="spSkins"></div>
-    </div>
-    <div class="sp-sec">
-      <div class="sp-title">ВОЗМОЖНОСТИ</div>
-      <button class="sp-btn toggle" id="spGod">Режим бессмертия</button>
-      <button class="sp-btn toggle" id="spInfAmmo">Бесконечные патроны</button>
-      <button class="sp-btn toggle" id="spNoSpread">Отключить разброс</button>
-      <button class="sp-btn toggle" id="spOneShot">Усиленный урон ×12</button>
-      <button class="sp-btn toggle" id="spFreeze">Заморозить агентов</button>
-      <button class="sp-btn toggle" id="spFastRespawn">Мгновенный респавн</button>
-      <button class="sp-btn toggle" id="spSpeed">Скорость ×2</button>
-    </div>
-    <div class="sp-sec">
-      <div class="sp-title">АРСЕНАЛ И РЕСУРСЫ</div>
-      <button class="sp-btn" id="spUnlockGuns">Открыть всё оружие</button>
-      <button class="sp-btn" id="spUnlockKnives">Открыть все ножи</button>
-      <button class="sp-btn" id="spUnlockSkins">Открыть все скины</button>
-      <button class="sp-btn" id="spAddMoney">Добавить $1000</button>
-      <button class="sp-btn" id="spHeal">Полное восстановление</button>
-    </div>
-    <div class="sp-sec">
-      <div class="sp-title">БОЙ</div>
-      <button class="sp-btn" id="spKillAll">Убить всех врагов</button>
-      <button class="sp-btn" id="spSkipWarmup">Пропустить разминку</button>
-      <button class="sp-btn" id="spAddScore">+200 очков синим</button>
-      <button class="sp-btn" id="spTpA">Телепорт на PLANT A</button>
-      <button class="sp-btn" id="spTpP">Телепорт в центр P</button>
-      <button class="sp-btn" id="spTpB">Телепорт на PLANT B</button>
-    </div>
-  </div>
+<div class="sp-header">
+<span>⛨ СКРЫТАЯ ПАНЕЛЬ</span>
+<button id="spClose" class="sp-x">✕</button>
 </div>
-
+<div class="sp-body">
+<div class="sp-sec">
+<div class="sp-title">ОФОРМЛЕНИЕ / СКИНЫ</div>
+<div class="sp-skins" id="spSkins"></div>
+</div>
+<div class="sp-sec">
+<div class="sp-title">ВОЗМОЖНОСТИ</div>
+<button class="sp-btn toggle" id="spGod">Режим бессмертия</button>
+<button class="sp-btn toggle" id="spInfAmmo">Бесконечные патроны</button>
+<button class="sp-btn toggle" id="spNoSpread">Отключить разброс</button>
+<button class="sp-btn toggle" id="spOneShot">Усиленный урон ×12</button>
+<button class="sp-btn toggle" id="spFreeze">Заморозить агентов</button>
+<button class="sp-btn toggle" id="spFastRespawn">Мгновенный респавн</button>
+<button class="sp-btn toggle" id="spSpeed">Скорость ×2</button>
+</div>
+<div class="sp-sec">
+<div class="sp-title">АРСЕНАЛ И РЕСУРСЫ</div>
+<button class="sp-btn" id="spUnlockGuns">Открыть всё оружие</button>
+<button class="sp-btn" id="spUnlockKnives">Открыть все ножи</button>
+<button class="sp-btn" id="spUnlockSkins">Открыть все скины</button>
+<button class="sp-btn" id="spAddMoney">Добавить $1000</button>
+<button class="sp-btn" id="spHeal">Полное восстановление</button>
+</div>
+<div class="sp-sec">
+<div class="sp-title">БОЙ</div>
+<button class="sp-btn" id="spKillAll">Убить всех врагов</button>
+<button class="sp-btn" id="spSkipWarmup">Пропустить разминку</button>
+<button class="sp-btn" id="spAddScore">+200 очков синим</button>
+<button class="sp-btn" id="spTpA">Телепорт на PLANT A</button>
+<button class="sp-btn" id="spTpP">Телепорт в центр P</button>
+<button class="sp-btn" id="spTpB">Телепорт на PLANT B</button>
+</div>
+</div>
+</div>
 <div id="toast"></div>
-
 <div id="loadingScreen" class="screen hidden">
-  <div class="loading-content">
-    <h2 style="letter-spacing:6px;margin-bottom:18px;color:#2E86FF">ЗАГРУЗКА</h2>
-    <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
-    <p class="loading-text" id="loadingText">Подготовка арены...</p>
-  </div>
+<div class="loading-content">
+<h2 style="letter-spacing:6px;margin-bottom:18px;color:#2E86FF">ЗАГРУЗКА</h2>
+<div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+<p class="loading-text" id="loadingText">Подготовка арены...</p>
 </div>
-
+</div>
 <div id="hud" class="hidden">
-  <div class="hud-top">
-    <div class="score-box">
-      <div><div class="score-label">Синие</div><div class="score-blue" id="scoreBlue">0</div></div>
-      <div style="color:#8aa4c8;font-size:18px;font-weight:900">VS</div>
-      <div><div class="score-label">Красные</div><div class="score-red" id="scoreRed">0</div></div>
-    </div>
-    <div class="points-status" id="pointsStatus">
-      <div class="point-indicator" id="pointA"><div class="pname">PLANT</div>A<div class="fill" id="pointAFill" style="height:0"></div></div>
-      <div class="point-indicator" id="pointP"><div class="pname">CENTER</div>P<div class="fill" id="pointPFill" style="height:0"></div></div>
-      <div class="point-indicator" id="pointB"><div class="pname">PLANT</div>B<div class="fill" id="pointBFill" style="height:0"></div></div>
-    </div>
-    <div class="timer" id="matchTimer">7:00</div>
-    <div class="mode-hud" id="modeHud">TDM</div>
-    <div class="money-hud">$<span id="moneyHud">500</span></div>
-  </div>
-  <div class="hud-bottom-left">
-    <div class="hp-label"><span>Здоровье</span><span class="crouch-indicator" id="crouchIndicator">ПРИСЕД</span></div>
-    <div class="hp-bar">
-      <div class="hp-armor" id="armorFill" style="width:0%"></div>
-      <div class="hp-fill" id="hpFill" style="width:100%"></div>
-      <div class="hp-text" id="hpText">100 / 100</div>
-    </div>
-  </div>
-  <div class="hud-bottom-right">
-    <div class="weapon-name" id="weaponName">ПИСТОЛЕТ</div>
-    <div class="ammo-display"><span class="ammo-current" id="ammoCurrent">12</span><span class="ammo-reserve" id="ammoReserve">/ 60</span></div>
-    <div class="weapon-slots" id="weaponSlots">1 ПИСТ · 2 ПП🔒 · 3 АК🔒 · 4 ДРОБ🔒 · 5 СНАЙП🔒 · 6 ПУЛЕМ🔒 · 7 ТАКТ🔒</div>
-  </div>
-  <div id="crosshair"><div class="ch-line ch-t"></div><div class="ch-line ch-b"></div><div class="ch-line ch-l"></div><div class="ch-line ch-r"></div><div class="ch-line ch-dot"></div></div>
-  <canvas id="minimap" width="176" height="176"></canvas>
-  <div id="killfeed"></div>
-  <div id="hitmarker"></div>
+<div class="hud-top">
+<div class="score-box">
+<div><div class="score-label">Синие</div><div class="score-blue" id="scoreBlue">0</div></div>
+<div style="color:#8aa4c8;font-size:18px;font-weight:900">VS</div>
+<div><div class="score-label">Красные</div><div class="score-red" id="scoreRed">0</div></div>
 </div>
-
+<div class="points-status" id="pointsStatus">
+<div class="point-indicator" id="pointA"><div class="pname">PLANT</div>A<div class="fill" id="pointAFill" style="height:0"></div></div>
+<div class="point-indicator" id="pointP"><div class="pname">CENTER</div>P<div class="fill" id="pointPFill" style="height:0"></div></div>
+<div class="point-indicator" id="pointB"><div class="pname">PLANT</div>B<div class="fill" id="pointBFill" style="height:0"></div></div>
+</div>
+<div class="timer" id="matchTimer">7:00</div>
+<div class="mode-hud" id="modeHud">TDM</div>
+<div class="money-hud">$<span id="moneyHud">500</span></div>
+</div>
+<div class="mp-players-hud hidden" id="mpPlayersHud"></div>
+<div class="hud-bottom-left">
+<div class="hp-label"><span>Здоровье</span><span class="crouch-indicator" id="crouchIndicator">ПРИСЕД</span></div>
+<div class="hp-bar">
+<div class="hp-armor" id="armorFill" style="width:0%"></div>
+<div class="hp-fill" id="hpFill" style="width:100%"></div>
+<div class="hp-text" id="hpText">100 / 100</div>
+</div>
+</div>
+<div class="hud-bottom-right">
+<div class="weapon-name" id="weaponName">ПИСТОЛЕТ</div>
+<div class="ammo-display"><span class="ammo-current" id="ammoCurrent">12</span><span class="ammo-reserve" id="ammoReserve">/ 60</span></div>
+<div class="weapon-slots" id="weaponSlots">1 ПИСТ · 2 ПП🔒 · 3 АК🔒 · 4 ДРОБ🔒 · 5 СНАЙП🔒 · 6 ПУЛЕМ🔒 · 7 ТАКТ🔒</div>
+</div>
+<div id="crosshair"><div class="ch-line ch-t"></div><div class="ch-line ch-b"></div><div class="ch-line ch-l"></div><div class="ch-line ch-r"></div><div class="ch-line ch-dot"></div></div>
+<canvas id="minimap" width="176" height="176"></canvas>
+<div id="killfeed"></div>
+<div id="hitmarker"></div>
+</div>
 <div id="touchControls" class="hidden">
-  <div id="joyBase"><div id="joyStick"></div></div>
-  <div id="touchButtons">
-    <button class="tbtn buy" id="tbBuy">🛒</button>
-    <button class="tbtn jump" id="tbJump">⬆</button>
-    <button class="tbtn crouch" id="tbCrouch">🧎</button>
-    <button class="tbtn ads" id="tbADS">🎯</button>
-    <button class="tbtn reload" id="tbReload">🔄</button>
-    <button class="tbtn weapon" id="tbWeapon">🔫➡</button>
-    <button class="tbtn fire" id="tbFire">🔫</button>
-  </div>
+<div id="joyBase"><div id="joyStick"></div></div>
+<div id="touchButtons">
+<button class="tbtn buy" id="tbBuy">🛒</button>
+<button class="tbtn jump" id="tbJump">⬆</button>
+<button class="tbtn crouch" id="tbCrouch">🧎</button>
+<button class="tbtn ads" id="tbADS">🎯</button>
+<button class="tbtn reload" id="tbReload">🔄</button>
+<button class="tbtn weapon" id="tbWeapon">🔫➡</button>
+<button class="tbtn fire" id="tbFire">🔫</button>
 </div>
-
+</div>
 <div id="hintOverlay" class="hidden">
-  <div class="hint-box">Нажмите по экрану, чтобы захватить мышь<small>WASD — ход · Space — прыжок · C — присед · ЛКМ — огонь/удар · B — закуп · 1-7 оружие · 8-0/K ножи</small></div>
+<div class="hint-box">Нажмите по экрану, чтобы захватить мышь<small>WASD — ход · Space — прыжок · C — присед · ЛКМ — огонь/удар · B — закуп · 1-7 оружие · 8-0/K ножи</small></div>
 </div>
-
 <div id="warmupOverlay" class="hidden">
-  <div class="warmup-box">
-    <div class="wt">РАЗМИНКА</div>
-    <div class="ws">Матч начнётся через</div>
-    <div class="wc" id="warmupTimer">3</div>
-  </div>
+<div class="warmup-box">
+<div class="wt">РАЗМИНКА</div>
+<div class="ws">Матч начнётся через</div>
+<div class="wc" id="warmupTimer">3</div>
 </div>
-
+</div>
 <div id="damageVignette"></div>
-
 <div id="deathOverlay" class="hidden">
-  <div>
-    <div class="death-text">ВЫ УБИТЫ</div>
-    <div class="respawn-timer" id="respawnTimer">Респавн через 3...</div>
-  </div>
+<div>
+<div class="death-text">ВЫ УБИТЫ</div>
+<div class="respawn-timer" id="respawnTimer">Респавн через 3...</div>
 </div>
-
+</div>
 <div id="scoreboard" class="hidden">
-  <h2>ТАБЛИЦА СЧЁТА</h2>
-  <table id="scoreboardTable"></table>
+<h2>ТАБЛИЦА СЧЁТА</h2>
+<table id="scoreboardTable"></table>
 </div>
-
 <div id="endScreen" class="screen hidden">
-  <div class="end-content">
-    <div class="end-title" id="endTitle">ПОБЕДА</div>
-    <div class="end-stats">
-      <div class="stat-box"><div class="stat-value" id="endKills">0</div><div class="stat-label">Убийства</div></div>
-      <div class="stat-box"><div class="stat-value" id="endDeaths">0</div><div class="stat-label">Смерти</div></div>
-      <div class="stat-box"><div class="stat-value" id="endScore">0</div><div class="stat-label">Очки</div></div>
-    </div>
-    <button class="btn primary" id="btnEndMenu">В лобби</button>
-  </div>
+<div class="end-content">
+<div class="end-title" id="endTitle">ПОБЕДА</div>
+<div class="end-stats">
+<div class="stat-box"><div class="stat-value" id="endKills">0</div><div class="stat-label">Убийства</div></div>
+<div class="stat-box"><div class="stat-value" id="endDeaths">0</div><div class="stat-label">Смерти</div></div>
+<div class="stat-box"><div class="stat-value" id="endScore">0</div><div class="stat-label">Очки</div></div>
+</div>
+<button class="btn primary" id="btnEndMenu">В лобби</button>
+</div>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// ═══════════════════════════════════════════════════════════════
+// ⚙️ КОНФИГУРАЦИЯ SUPABASE — ЗАМЕНИТЕ НА СВОИ ДАННЫЕ!
+// ═══════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://fzkwametgicdxumjjkza.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_nfIpAd_VoS48_Gz2qV8trQ_CrdiwNOb';
+// ═══════════════════════════════════════════════════════════════
 
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 if (IS_TOUCH) document.body.classList.add('touch');
 
+let supabase = null;
+try {
+  if (SUPABASE_URL.includes('YOUR-PROJECT')) {
+    console.warn('[MP] Supabase не настроен. Мультиплеер отключён.');
+  } else {
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('[MP] Supabase подключён');
+  }
+} catch(e) { console.error('[MP] Init error:', e); }
+
+// ═══════════════════════════════════════════════════════════════
+// 🎮 МУЛЬТИПЛЕЕР
+// ═══════════════════════════════════════════════════════════════
+const Multiplayer = {
+  enabled: false,
+  isHost: false,
+  roomId: null,
+  roomCode: null,
+  playerId: null,
+  nickname: 'Player',
+  channel: null,
+  remotePlayers: new Map(),
+  lastBroadcast: 0,
+  broadcastInterval: 50,
+  hostHeartbeat: 0,
+  _listInterval: null,
+
+  async createRoom(nickname, mode) {
+    if (!supabase) { showToast('Supabase не настроен'); return false; }
+    this.nickname = nickname || 'Player';
+    this.playerId = 'p_' + Math.random().toString(36).slice(2, 10);
+    const code = this.generateCode();
+    const roomId = 'r_' + Date.now().toString(36);
+    try {
+      const { error } = await supabase.from('rooms').insert({
+        id: roomId, code, host_id: this.playerId, mode, max_players: 8,
+        state: { phase: 'lobby' }
+      });
+      if (error) throw error;
+      await supabase.from('room_players').insert({
+        room_id: roomId, player_id: this.playerId, nickname: this.nickname, team: 'blue'
+      });
+      this.roomId = roomId;
+      this.roomCode = code;
+      this.isHost = true;
+      this.enabled = true;
+      this.subscribe();
+      return true;
+    } catch(e) {
+      console.error('[MP] Create error:', e);
+      showToast('Ошибка создания: ' + e.message);
+      return false;
+    }
+  },
+
+  async joinRoom(code, nickname) {
+    if (!supabase) { showToast('Supabase не настроен'); return false; }
+    this.nickname = nickname || 'Player';
+    this.playerId = 'p_' + Math.random().toString(36).slice(2, 10);
+    try {
+      const { data: room, error } = await supabase.from('rooms')
+        .select('*').eq('code', code.toUpperCase()).single();
+      if (error || !room) { showToast('Комната не найдена'); return false; }
+      await supabase.from('room_players').insert({
+        room_id: room.id, player_id: this.playerId, nickname: this.nickname,
+        team: 'red'
+      });
+      this.roomId = room.id;
+      this.roomCode = room.code;
+      this.isHost = false;
+      this.enabled = true;
+      this.subscribe();
+      return true;
+    } catch(e) {
+      console.error('[MP] Join error:', e);
+      showToast('Ошибка входа: ' + e.message);
+      return false;
+    }
+  },
+
+  subscribe() {
+    if (!supabase || !this.roomId) return;
+    this.channel = supabase.channel('room_' + this.roomId)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'room_players', filter: 'room_id=eq.' + this.roomId
+      }, (payload) => this.onPlayerChange(payload))
+      .on('broadcast', { event: 'player_update' }, ({ payload }) => this.onRemoteUpdate(payload))
+      .on('broadcast', { event: 'shoot' }, ({ payload }) => this.onRemoteShoot(payload))
+      .on('broadcast', { event: 'game_state' }, ({ payload }) => this.onGameState(payload))
+      .on('broadcast', { event: 'start_match' }, ({ payload }) => this.onStartMatch(payload))
+      .on('broadcast', { event: 'hit_remote' }, ({ payload }) => this.onHitRemote(payload))
+      .on('broadcast', { event: 'melee_hit' }, ({ payload }) => this.onHitRemote(payload))
+      .subscribe();
+    this.updatePlayersList();
+  },
+
+  onHitRemote(payload) {
+    if (payload.targetId !== this.playerId) return;
+    if (!Game.player || !Game.player.alive) return;
+    const killer = { team: payload.killerTeam || 'red', kills: 0, nickname: payload.killerName || 'Игрок' };
+    Game.damagePlayer(payload.damage, killer);
+  },
+
+  async leaveRoom() {
+    if (this._listInterval) { clearInterval(this._listInterval); this._listInterval = null; }
+    if (this.channel) {
+      await supabase.removeChannel(this.channel);
+      this.channel = null;
+    }
+    if (this.roomId && this.playerId) {
+      await supabase.from('room_players').delete().eq('room_id', this.roomId).eq('player_id', this.playerId);
+      if (this.isHost) {
+        await supabase.from('rooms').delete().eq('id', this.roomId);
+      }
+    }
+    for (const [id, rp] of this.remotePlayers) {
+      if (rp.mesh && Game.scene) Game.scene.remove(rp.mesh);
+    }
+    this.remotePlayers.clear();
+    this.enabled = false;
+    this.isHost = false;
+    this.roomId = null;
+    this.roomCode = null;
+  },
+
+  async updatePlayersList() {
+    if (!supabase || !this.roomId) return;
+    const { data } = await supabase.from('room_players').select('*').eq('room_id', this.roomId);
+    const list = document.getElementById('mpPlayersList');
+    if (!list || !data) return;
+    list.innerHTML = '';
+    const room = await supabase.from('rooms').select('host_id').eq('id', this.roomId).single();
+    const hostId = room.data?.host_id;
+    for (const p of data) {
+      const row = document.createElement('div');
+      row.className = 'mp-player-row';
+      const isHost = p.player_id === hostId;
+      const isMe = p.player_id === this.playerId;
+      row.innerHTML = `
+        <div>
+          <div class="name">${this.escapeHtml(p.nickname)}${isMe ? ' (ВЫ)' : ''}</div>
+          ${isHost ? '<div class="host">👑 ХОСТ</div>' : ''}
+        </div>
+        <div class="team-badge ${p.team}">${p.team.toUpperCase()}</div>
+      `;
+      list.appendChild(row);
+    }
+  },
+
+  broadcastPosition() {
+    if (!this.enabled || !this.channel || !Game.player) return;
+    const now = performance.now();
+    if (now - this.lastBroadcast < this.broadcastInterval) return;
+    this.lastBroadcast = now;
+    const p = Game.player;
+    this.channel.send({
+      type: 'broadcast', event: 'player_update',
+      payload: {
+        playerId: this.playerId, nickname: this.nickname,
+        x: p.position.x, y: p.position.y, z: p.position.z,
+        yaw: p.yaw, pitch: p.pitch, health: p.health,
+        alive: p.alive, team: p.team
+      }
+    });
+  },
+
+  broadcastShoot() {
+    if (!this.enabled || !this.channel || !Game.player) return;
+    const cam = Game.camera;
+    this.channel.send({
+      type: 'broadcast', event: 'shoot',
+      payload: {
+        playerId: this.playerId,
+        ox: cam.position.x, oy: cam.position.y, oz: cam.position.z,
+        yaw: Game.player.yaw, pitch: Game.player.pitch
+      }
+    });
+  },
+
+  broadcastGameState() {
+    if (!this.isHost || !this.channel) return;
+    const now = performance.now();
+    if (now - this.hostHeartbeat < 100) return;
+    this.hostHeartbeat = now;
+    const bots = Game.bots.map(b => ({
+      id: b.mpId, x: b.position.x, y: b.position.y, z: b.position.z,
+      yaw: b.yaw, team: b.team, alive: b.alive, health: b.health
+    }));
+    this.channel.send({
+      type: 'broadcast', event: 'game_state',
+      payload: { bots, scores: Game.scores, teamKills: Game.teamKills, phase: Game.phase }
+    });
+  },
+
+  async startMatch() {
+    if (!this.isHost || !this.channel) return;
+    await supabase.from('rooms').update({ state: { phase: 'playing' } }).eq('id', this.roomId);
+    this.channel.send({ type: 'broadcast', event: 'start_match', payload: { mode: Game.mode } });
+    Game.startMatch();
+  },
+
+  onRemoteUpdate(data) {
+    if (data.playerId === this.playerId) return;
+    let rp = this.remotePlayers.get(data.playerId);
+    if (!rp) {
+      const mesh = createSpecOpsModel(data.team);
+      if (Game.scene) Game.scene.add(mesh);
+      rp = { mesh, data, interpPos: new THREE.Vector3(data.x, data.y, data.z), interpYaw: data.yaw, interpPitch: data.pitch };
+      this.remotePlayers.set(data.playerId, rp);
+    }
+    rp.data = data;
+    rp.targetPos = new THREE.Vector3(data.x, data.y, data.z);
+    rp.targetYaw = data.yaw;
+    rp.targetPitch = data.pitch;
+    rp.mesh.visible = data.alive;
+  },
+
+  onRemoteShoot(data) {
+    if (data.playerId === this.playerId || !Game.scene) return;
+    const rp = this.remotePlayers.get(data.playerId);
+    if (!rp) return;
+    const from = new THREE.Vector3(data.ox, data.oy, data.oz);
+    const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(data.pitch || 0, data.yaw, 0, 'YXZ'));
+    const to = from.clone().add(fwd.multiplyScalar(50));
+    spawnTracer(Game.scene, from, to);
+    Sound.playShot('rifle');
+  },
+
+  onGameState(data) {
+    if (this.isHost) return;
+    if (data.bots && Game.bots) {
+      for (const bd of data.bots) {
+        const bot = Game.bots.find(b => b.mpId === bd.id);
+        if (bot) {
+          bot.position.set(bd.x, bd.y, bd.z);
+          bot.yaw = bd.yaw;
+          bot.health = bd.health;
+          bot.alive = bd.alive;
+          bot.mesh.visible = bd.alive;
+          bot.mesh.position.copy(bot.position);
+          bot.mesh.rotation.y = bd.yaw;
+        }
+      }
+    }
+    if (data.scores) Game.scores = data.scores;
+    if (data.teamKills) Game.teamKills = data.teamKills;
+    if (data.phase && data.phase !== Game.phase) {
+      if (data.phase === 'playing' && Game.phase === 'warmup') {
+        Game.phase = 'playing';
+        document.getElementById('warmupOverlay').classList.add('hidden');
+      }
+    }
+  },
+
+  onPlayerChange(payload) {
+    this.updatePlayersList();
+  },
+
+  onStartMatch(payload) {
+    if (!this.isHost && Game.state !== 'playing') {
+      if (payload && payload.mode) Game.mode = payload.mode;
+      Game.startMatch();
+    }
+  },
+
+  updateRemoteInterpolation(dt) {
+    for (const [id, rp] of this.remotePlayers) {
+      if (!rp.targetPos) continue;
+      rp.interpPos.lerp(rp.targetPos, Math.min(1, dt * 12));
+      let dy = rp.targetYaw - rp.interpYaw;
+      while (dy > Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      rp.interpYaw += dy * Math.min(1, dt * 12);
+      rp.mesh.position.copy(rp.interpPos);
+      rp.mesh.rotation.y = rp.interpYaw;
+    }
+  },
+
+  generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  },
+
+  escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// 💾 ПРОФИЛЬ / НАСТРОЙКИ / ТЕМЫ / ЗВУК / СКИНЫ
+// ═══════════════════════════════════════════════════════════════
 const Profile = {
   money: 500, kills: 0, totalDeaths: 0,
   unlockedGuns: { smg: false, rifle: false, shotgun: false, sniper: false, lmg: false, tactical: false },
@@ -695,7 +912,6 @@ const THEMES = [
   { id: 'violet', name: 'Неон Пурпур', accent: '#b44cff', accent2: '#ff44cc', bg: 'rgba(16,10,26,0.93)', border: 'rgba(180,76,255,0.25)', swatch: 'linear-gradient(135deg,#b44cff,#ff44cc)' },
   { id: 'ice', name: 'Ледяной', accent: '#66d9ff', accent2: '#ffffff', bg: 'rgba(10,20,30,0.92)', border: 'rgba(102,217,255,0.25)', swatch: 'linear-gradient(135deg,#66d9ff,#336699)' }
 ];
-
 const Settings = {
   sensitivity: 1.0, volume: 0.5, fov: 80, quality: 'medium', weaponSkin: 0, theme: 'cyber',
   load() {
@@ -1068,7 +1284,6 @@ const COLLIDERS = [];
 const SOLID_MESHES = [];
 const TRACERS = [];
 const MAT_CACHE = new Map();
-
 function getMat(color, metalness = 0.08, roughness = 0.85) {
   const key = `${color}_${metalness}_${roughness}`;
   let m = MAT_CACHE.get(key);
@@ -1114,8 +1329,8 @@ const keys = {};
 let adsHeld = false;
 let shootHeld = false;
 let jumpBuffer = 0;
-
 const _tmpV = new THREE.Vector3();
+
 function isFree(pos, radius, height) {
   const minX = pos.x - radius, maxX = pos.x + radius;
   const minY = pos.y + 0.08, maxY = pos.y + height;
@@ -1188,14 +1403,12 @@ const WEAPONS = [
   { id: 'karambit', name: 'КАРАМБИТ', slot: 9, kind: 'knife', knifeKey: 'karambit', damage: 120, fireRate: 0.48, range: 2.8, sound: 'knife', modelId: 'karambit' },
   { id: 'trench', name: 'ОКОПНЫЙ НОЖ', slot: 10, kind: 'knife', knifeKey: 'trench', damage: 100, fireRate: 0.45, range: 3.0, sound: 'knife', modelId: 'trench' }
 ];
-
 const KNIFE_DATA = {
   butterfly: { name: 'НОЖ-БАБОЧКА', icon: '🦋', desc: '95 урона · быстрый' },
   bayonet: { name: 'ШТЫК-НОЖ', icon: '🗡️', desc: '110 урона · стандарт' },
   karambit: { name: 'КАРАМБИТ', icon: '🌙', desc: '120 урона · изогнутый' },
   trench: { name: 'ОКОПНЫЙ НОЖ', icon: '⚔️', desc: '100 урона · кастет' }
 };
-
 const CASES = [
   { id: 'starter', name: 'СТАРТОВЫЙ КЕЙС', price: 300, color: '#4a90d9', emoji: '📦',
     drops: [
@@ -1240,7 +1453,6 @@ const CASES = [
 
 const sleeveMatFP = () => getMat(0x1d2c4a, 0.05, 0.9);
 const gloveMatFP = () => getMat(0x15171c, 0.15, 0.85);
-
 function addGunArms(g, leftGrip, rightGrip) {
   const sleeve = sleeveMatFP();
   const glove = gloveMatFP();
@@ -1256,7 +1468,6 @@ function addGunArms(g, leftGrip, rightGrip) {
     new THREE.Vector3(-0.26, -0.44, 0.24), 0.064, sleeve
   ));
 }
-
 function addMeleeArm(g) {
   const sleeve = sleeveMatFP();
   const glove = gloveMatFP();
@@ -1272,7 +1483,6 @@ function addMeleeArm(g) {
     new THREE.Vector3(-0.32, -0.48, 0.28), 0.06, sleeve
   ));
 }
-
 function buildKnifeCore(type, skinIdx) {
   const skin = SKINS[skinIdx] || SKINS[0];
   const skinMat = getSkinMat(skinIdx, 0.6, 0.3);
@@ -1343,7 +1553,6 @@ function buildKnifeCore(type, skinIdx) {
   }
   return knife;
 }
-
 function createWeaponModel(type, skinIdx) {
   const skin = SKINS[skinIdx] || SKINS[0];
   const skinMat = getSkinMat(skinIdx, 0.6, 0.3);
@@ -1433,7 +1642,6 @@ function createWeaponModel(type, skinIdx) {
   }
   return g;
 }
-
 function createSpecOpsModel(team) {
   const isLobby = team === 'lobby';
   const isBlue = team === 'blue';
@@ -1463,6 +1671,7 @@ function createSpecOpsModel(team) {
     metalness: 0.9, roughness: 0.18, flatShading: true
   });
   const g = new THREE.Group();
+  g.userData.teamColor = team;
   g.add(mkBox(0.23, 0.84, 0.25, -0.15, 0.45, 0, pantsMat));
   g.add(mkBox(0.23, 0.84, 0.25, 0.15, 0.45, 0, pantsMat));
   g.add(mkBox(0.25, 0.13, 0.28, -0.15, 0.54, 0.02, helmetMat));
@@ -1554,7 +1763,7 @@ function createSpecOpsModel(team) {
 }
 
 class Bot {
-  constructor(team, spawn, preferredPoint) {
+  constructor(team, spawn, preferredPoint, mpId) {
     this.team = team;
     this.position = spawn.clone();
     this.velocity = new THREE.Vector3();
@@ -1576,6 +1785,15 @@ class Bot {
     this.flashTimer = 0;
     this.radius = 0.42;
     this.height = 1.8;
+    this.mpId = mpId || ('bot_' + Math.random().toString(36).slice(2, 8));
+    this.state = 'idle';
+    this.strafeDir = Math.random() < 0.5 ? -1 : 1;
+    this.strafeTimer = 0;
+    this.coverPoint = null;
+    this.reloadTimer = 0;
+    this.shotsFired = 0;
+    this.maxShotsBurst = 3 + Math.floor(Math.random() * 4);
+    this.lastShotTime = 0;
     this.buildMesh();
   }
   buildMesh() {
@@ -1611,6 +1829,9 @@ class Bot {
     this.flashTimer = 0.12;
     this.mesh.scale.setScalar(isHeadshot ? 1.08 : 1.04);
     this.updateHPBar();
+    if (this.health < this.maxHealth * 0.4 && this.state !== 'cover') {
+      this.findCover();
+    }
     if (this.health <= 0) this.die(source);
   }
   die(killer) {
@@ -1647,6 +1868,8 @@ class Bot {
     this.mesh.scale.setScalar(1);
     this.updateHPBar();
     this.mesh.position.copy(this.position);
+    this.state = 'idle';
+    this.shotsFired = 0;
   }
   pickTargetPoint() {
     if (!Game.points.length) return null;
@@ -1664,6 +1887,25 @@ class Bot {
       if (weight < bestD) { bestD = weight; best = p; }
     }
     return best;
+  }
+  findCover() {
+    let best = null, bestScore = -Infinity;
+    for (const c of COLLIDERS) {
+      const cx = (c.min.x + c.max.x) / 2;
+      const cz = (c.min.z + c.max.z) / 2;
+      const cy = (c.min.y + c.max.y) / 2;
+      if (cy > 2) continue;
+      const distToMe = Math.hypot(cx - this.position.x, cz - this.position.z);
+      if (distToMe < 2 || distToMe > 15) continue;
+      if (!this.target) continue;
+      const distToEnemy = Math.hypot(cx - this.target.position.x, cz - this.target.position.z);
+      const score = -distToMe - Math.abs(distToEnemy - distToMe) * 0.5;
+      if (score > bestScore) { bestScore = score; best = new THREE.Vector3(cx, 0, cz); }
+    }
+    if (best) {
+      this.coverPoint = best;
+      this.state = 'cover';
+    }
   }
   hasLOS(targetPos) {
     const from = new THREE.Vector3(this.position.x, this.position.y + 1.5, this.position.z);
@@ -1683,6 +1925,14 @@ class Bot {
       if (bot === this || !bot.alive || bot.team === this.team) continue;
       const d = this.position.distanceTo(bot.position);
       if (d < bestD && this.hasLOS(bot.position)) { best = bot; bestD = d; }
+    }
+    if (Multiplayer.enabled) {
+      for (const [id, rp] of Multiplayer.remotePlayers) {
+        if (!rp.data || rp.data.team === this.team || !rp.data.alive) continue;
+        const fakePlayer = { position: rp.interpPos || new THREE.Vector3(rp.data.x, rp.data.y, rp.data.z), team: rp.data.team, alive: rp.data.alive };
+        const d = this.position.distanceTo(fakePlayer.position);
+        if (d < bestD && this.hasLOS(fakePlayer.position)) { best = fakePlayer; bestD = d; }
+      }
     }
     if (Game.player && Game.player.alive && Game.player.team !== this.team) {
       const d = this.position.distanceTo(Game.player.position);
@@ -1704,6 +1954,12 @@ class Bot {
     Sound.playShot('rifle');
   }
   update(dt) {
+    // 🆕 На клиенте боты — марионетки хоста
+    if (Multiplayer.enabled && !Multiplayer.isHost) {
+      this.mesh.position.copy(this.position);
+      this.mesh.rotation.y = this.yaw;
+      return;
+    }
     if (!this.alive) {
       this.respawnTimer -= dt;
       if (this.respawnTimer <= 0) this.respawn();
@@ -1720,28 +1976,58 @@ class Bot {
     }
     const warmup = Game.phase === 'warmup';
     this.thinkTimer -= dt;
+    this.strafeTimer -= dt;
     if (this.thinkTimer <= 0) {
       this.thinkTimer = 0.18 + Math.random() * 0.08;
       if (!warmup) this.target = this.findEnemy();
       else this.target = null;
       if (!this.moveTarget) this.moveTarget = this.pickTargetPoint();
+      if (this.strafeTimer <= 0) {
+        this.strafeDir *= -1;
+        this.strafeTimer = 0.8 + Math.random() * 1.2;
+      }
     }
     const enemy = this.target;
     let wantYaw = this.targetYaw;
+    let moveVec = null;
     if (enemy && enemy.alive && !warmup) {
-      const now = performance.now() / 1000;
-      if (now - this.lastAttack > 0.75 + Math.random() * 0.45) {
-        this.lastAttack = now; this.shootAt(enemy);
-      }
       const dx = enemy.position.x - this.position.x;
       const dz = enemy.position.z - this.position.z;
+      const dist = Math.hypot(dx, dz);
       wantYaw = Math.atan2(dx, dz);
+      const now = performance.now() / 1000;
+      if (this.shotsFired < this.maxShotsBurst && now - this.lastShotTime > 0.12) {
+        this.lastShotTime = now;
+        this.shootAt(enemy);
+        this.shotsFired++;
+      } else if (this.shotsFired >= this.maxShotsBurst && now - this.lastShotTime > 0.75 + Math.random() * 0.45) {
+        this.shotsFired = 0;
+      }
+      if (dist > 5 && dist < 20) {
+        const perpX = -dz / dist * this.strafeDir;
+        const perpZ = dx / dist * this.strafeDir;
+        moveVec = { x: perpX * 2.5, z: perpZ * 2.5 };
+      } else if (dist < 5) {
+        moveVec = { x: -dx / dist * 2.5, z: -dz / dist * 2.5 };
+      }
+      this.state = 'attack';
+    } else if (this.state === 'cover' && this.coverPoint) {
+      const dx = this.coverPoint.x - this.position.x;
+      const dz = this.coverPoint.z - this.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 1.5) {
+        this.state = 'idle';
+        this.coverPoint = null;
+      } else {
+        moveVec = { x: dx / d * 4, z: dz / d * 4 };
+        wantYaw = Math.atan2(dx, dz);
+      }
     } else if (this.moveTarget) {
       const dist = this.position.distanceTo(this.moveTarget.position);
       if (dist > 2.2) {
-        this.moveToward(this.moveTarget.position, dt);
         const dx = this.moveTarget.position.x - this.position.x;
         const dz = this.moveTarget.position.z - this.position.z;
+        moveVec = { x: dx / dist * 3.9, z: dz / dist * 3.9 };
         wantYaw = Math.atan2(dx, dz);
       } else {
         wantYaw = Math.atan2(-this.position.x, -this.position.z);
@@ -1752,6 +2038,9 @@ class Bot {
     while (diff < -Math.PI) diff += Math.PI * 2;
     this.yaw += diff * Math.min(1, dt * 9);
     this.targetYaw = wantYaw;
+    if (moveVec) {
+      tryMoveHorizontal(this.position, moveVec.x * dt, moveVec.z * dt, this.radius, this.height, 0.45);
+    }
     const gy = getGroundY(this.position, this.radius);
     if (gy > -1 && this.position.y <= gy + 0.55) {
       this.position.y = gy; this.velocity.y = 0;
@@ -1775,14 +2064,6 @@ class Bot {
     }
     this.mesh.position.copy(this.position);
     this.mesh.rotation.y = this.yaw;
-  }
-  moveToward(target, dt) {
-    const dx = target.x - this.position.x;
-    const dz = target.z - this.position.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < 0.3) return;
-    const step = 3.9 * dt;
-    tryMoveHorizontal(this.position, (dx / dist) * step, (dz / dist) * step, this.radius, this.height, 0.45);
   }
 }
 
@@ -1872,6 +2153,13 @@ class BombSite {
       const d = Game.player.position.distanceTo(this.position);
       if (d < this.radius) { if (Game.player.team === 'blue') blue++; else red++; }
     }
+    if (Multiplayer.enabled) {
+      for (const [id, rp] of Multiplayer.remotePlayers) {
+        if (!rp.data || !rp.data.alive) continue;
+        const d = new THREE.Vector3(rp.data.x, rp.data.y, rp.data.z).distanceTo(this.position);
+        if (d < this.radius) { if (rp.data.team === 'blue') blue++; else red++; }
+      }
+    }
     for (let i = 0; i < Game.bots.length; i++) {
       const b = Game.bots[i];
       if (!b.alive) continue;
@@ -1901,8 +2189,11 @@ class BombSite {
       } else { this.capturingTeam = null; }
     }
     const rate = this.id === 'P' ? 5 : 3.5;
-    if (this.owner === 'blue') Game.scores.blue += dt * rate;
-    else if (this.owner === 'red') Game.scores.red += dt * rate;
+    // 🆕 На клиенте очки не начисляем — они приходят от хоста
+    if (!(Multiplayer.enabled && !Multiplayer.isHost)) {
+      if (this.owner === 'blue') Game.scores.blue += dt * rate;
+      else if (this.owner === 'red') Game.scores.red += dt * rate;
+    }
     this.updateVisuals();
   }
 }
@@ -1948,6 +2239,7 @@ class ParticlePool {
     }
   }
 }
+
 function spawnTracer(scene, from, to) {
   let line = null;
   for (let i = 0; i < TRACERS.length; i++) {
@@ -2040,6 +2332,10 @@ const Game = {
   weaponGroup: null, weaponModel: null,
   recoilOffset: 0, swayX: 0, swayY: 0, reloadAnim: 0, bobTime: 0,
   meleeAnim: 0, flipAnim: 0,
+  sprintLean: 0,
+  breathPhase: 0,
+  muzzleFlashTimer: 0,
+  reloadPhase: 0,
   matchActive: false, crouching: false,
   crouchHeight: 1.1, standHeight: 1.8, camHeight: 1.6,
   armor: 0, maxArmor: 100, damageBoost: 0, lifesteal: 0,
@@ -2282,8 +2578,9 @@ const Game = {
       [new THREE.Vector3(-24, 0, -9), this.points[0]],
       [new THREE.Vector3(-18, 0, 0), this.points[1]]
     ];
-    for (const [sp, pt] of blueSetup) this.bots.push(new Bot('blue', sp, pt));
-    for (const [sp, pt] of redSetup) this.bots.push(new Bot('red', sp, pt));
+    // 🆕 Детерминированные mpId ботов
+    blueSetup.forEach(([sp, pt], i) => this.bots.push(new Bot('blue', sp, pt, 'bot_b' + i)));
+    redSetup.forEach(([sp, pt], i) => this.bots.push(new Bot('red', sp, pt, 'bot_r' + i)));
     this.scores = { blue: 0, red: 0 };
     this.teamKills = { blue: 0, red: 0 };
     this.matchTime = 0;
@@ -2298,6 +2595,10 @@ const Game = {
     this.meleeAnim = 0;
     this.flipAnim = 0;
     this.heavyMove = false;
+    this.sprintLean = 0;
+    this.breathPhase = 0;
+    this.muzzleFlashTimer = 0;
+    this.reloadPhase = 0;
     jumpBuffer = 0;
   },
 
@@ -2388,9 +2689,12 @@ const Game = {
     document.getElementById('hintOverlay').classList.add('hidden');
     document.getElementById('pointsStatus').style.display = this.mode === 'tdm' ? 'none' : 'flex';
     document.getElementById('modeHud').textContent = this.mode === 'tdm' ? 'TDM' : 'DOM';
+    const mph = document.getElementById('mpPlayersHud');
+    if (Multiplayer.enabled) mph.classList.remove('hidden');
+    else mph.classList.add('hidden');
     if (IS_TOUCH) {
       document.getElementById('touchControls').classList.remove('hidden');
-      pointerLocked = true; // Виртуально "захвачено" для тач-режима
+      pointerLocked = true;
     }
     this.updateHUD();
   },
@@ -2420,9 +2724,17 @@ const Game = {
     }
     this.camera.position.copy(this.player.position);
     this.camera.position.y += this.camHeight;
+    this.breathPhase += dt;
+    const breathAmp = adsHeld ? 0.003 : 0.008;
+    this.camera.position.y += Math.sin(this.breathPhase * 1.8) * breathAmp;
+    this.camera.position.x += Math.sin(this.breathPhase * 1.2) * breathAmp * 0.5;
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.y = this.player.yaw;
     this.camera.rotation.x = this.player.pitch;
+    const isSprinting = keys['shift'] && !this.crouching && (keys['w'] || keys['a'] || keys['s'] || keys['d']);
+    const targetLean = isSprinting ? 0.08 : 0;
+    this.sprintLean = THREE.MathUtils.lerp(this.sprintLean, targetLean, Math.min(1, dt * 6));
+    this.camera.rotation.z = -this.sprintLean;
     const curDef = this.weapons[this.currentWeapon].def;
     let targetFov = Settings.fov;
     if (adsHeld) { if (curDef.adsFov) targetFov = curDef.adsFov; else targetFov = Settings.fov - 15; }
@@ -2438,6 +2750,12 @@ const Game = {
     for (let i = 0; i < this.points.length; i++) this.points[i].update(dt);
     updateTracers(dt);
     if (this.particlePool) this.particlePool.update(dt);
+    if (Multiplayer.enabled) {
+      Multiplayer.broadcastPosition();
+      Multiplayer.updateRemoteInterpolation(dt);
+      if (Multiplayer.isHost) Multiplayer.broadcastGameState();
+      this.updateMpPlayersHud();
+    }
     if (this.phase === 'playing') {
       if (this.mode === 'tdm') {
         if (this.teamKills.blue >= this.killLimit) this.endMatch('blue');
@@ -2459,6 +2777,18 @@ const Game = {
       }
     }
     this.updateHUD();
+  },
+
+  updateMpPlayersHud() {
+    const hud = document.getElementById('mpPlayersHud');
+    if (!hud) return;
+    let html = '';
+    for (const [id, rp] of Multiplayer.remotePlayers) {
+      if (!rp.data) continue;
+      const dot = rp.data.alive ? '' : ' dead';
+      html += `<div class="mph-row"><span class="mph-dot${dot}"></span>${Multiplayer.escapeHtml(rp.data.nickname || 'Player')}</div>`;
+    }
+    hud.innerHTML = html || '<div class="mph-row" style="color:#9bb0d0">Ожидание игроков...</div>';
   },
 
   updatePlayer(dt) {
@@ -2554,11 +2884,20 @@ const Game = {
     if (!this.weaponGroup || !this.weaponModel) return;
     const def = this.weapons[this.currentWeapon].def;
     this.recoilOffset = Math.max(0, this.recoilOffset - dt * 9);
-    if (this.weapons[this.currentWeapon].reloading) this.reloadAnim += dt;
+    this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
+    const w = this.weapons[this.currentWeapon];
+    if (w.reloading) {
+      this.reloadAnim += dt;
+      this.reloadPhase = Math.min(1, this.reloadAnim / w.def.reloadTime);
+    } else {
+      this.reloadPhase = Math.max(0, this.reloadPhase - dt * 4);
+    }
     if (this.meleeAnim > 0) this.meleeAnim = Math.max(0, this.meleeAnim - dt);
     if (this.flipAnim > 0) this.flipAnim = Math.max(0, this.flipAnim - dt);
-    const bobX = Math.sin(this.bobTime) * 0.008;
-    const bobY = Math.abs(Math.cos(this.bobTime)) * 0.01;
+    const bobAmpX = keys['shift'] && !this.crouching ? 0.014 : (this.crouching ? 0.004 : 0.008);
+    const bobAmpY = keys['shift'] && !this.crouching ? 0.018 : (this.crouching ? 0.005 : 0.01);
+    const bobX = Math.sin(this.bobTime) * bobAmpX;
+    const bobY = Math.abs(Math.cos(this.bobTime)) * bobAmpY;
     this.swayX *= Math.exp(-dt * 9);
     this.swayY *= Math.exp(-dt * 9);
     if (def.kind === 'knife') {
@@ -2602,16 +2941,28 @@ const Game = {
     let wy = -0.20 - bobY + this.swayY;
     let wz = -0.56 + this.recoilOffset * 0.11;
     let rx = -this.recoilOffset * 0.24, ry = 0.04, rz = 0;
-    if (adsHeld) { wx = 0.0 + bobX * 0.25; wy = -0.16 - bobY * 0.25; wz = -0.46; }
+    if (adsHeld) {
+      wx = THREE.MathUtils.lerp(wx, 0.0 + bobX * 0.25, Math.min(1, dt * 12));
+      wy = THREE.MathUtils.lerp(wy, -0.16 - bobY * 0.25, Math.min(1, dt * 12));
+      wz = THREE.MathUtils.lerp(wz, -0.46, Math.min(1, dt * 12));
+    }
     if (this.crouching) { wy -= 0.04; wx += 0.02; }
-    const w = this.weapons[this.currentWeapon];
-    if (w.reloading) {
-      const t = Math.min(1, this.reloadAnim / w.def.reloadTime);
+    if (this.reloadPhase > 0) {
+      const t = this.reloadPhase;
       let drop = 0;
-      if (t < 0.3) drop = t / 0.3;
-      else if (t > 0.7) drop = (1 - t) / 0.3;
+      if (t < 0.25) drop = t / 0.25;
+      else if (t > 0.75) drop = (1 - t) / 0.25;
       else drop = 1;
-      wy -= drop * 0.2; wz -= drop * 0.05; rx -= drop * 0.3;
+      wy -= drop * 0.28;
+      wz -= drop * 0.08;
+      rx -= drop * 0.45;
+      rz += drop * 0.15;
+      wx += Math.sin(t * Math.PI * 2) * 0.02;
+    }
+    if (this.muzzleFlashTimer > 0) {
+      const flash = this.muzzleFlashTimer / 0.05;
+      wz += flash * 0.04;
+      rx -= flash * 0.1;
     }
     this.weaponModel.position.set(wx, wy, wz);
     this.weaponModel.rotation.set(rx, ry, rz);
@@ -2657,6 +3008,27 @@ const Game = {
           break;
         }
       }
+      if (Multiplayer.enabled) {
+        for (const [id, rp] of Multiplayer.remotePlayers) {
+          if (!rp.data || rp.data.team === this.player.team || !rp.data.alive) continue;
+          const rpos = rp.interpPos || new THREE.Vector3(rp.data.x, rp.data.y, rp.data.z);
+          const to = new THREE.Vector3().subVectors(rpos, this.player.position);
+          to.y = 0;
+          const dist = to.length();
+          if (dist > def.range) continue;
+          to.normalize();
+          if (fwd.dot(to) > 0.3) {
+            if (Multiplayer.channel) {
+              Multiplayer.channel.send({
+                type: 'broadcast', event: 'melee_hit',
+                payload: { targetId: id, damage: def.damage, killerTeam: this.player.team, killerName: Multiplayer.nickname }
+              });
+            }
+            hitAny = true;
+            break;
+          }
+        }
+      }
       if (hitAny) {
         Sound.playHit();
         const hm = document.getElementById('hitmarker');
@@ -2673,7 +3045,9 @@ const Game = {
     w.mag--;
     if (Aux.infAmmo) w.mag = def.magSize;
     this.recoilOffset = Math.min(1.5, this.recoilOffset + (def.id === 'shotgun' ? 1.5 : (def.id === 'sniper' ? 2.0 : 0.65)));
+    this.muzzleFlashTimer = 0.05;
     Sound.playShot(def.sound);
+    if (Multiplayer.enabled) Multiplayer.broadcastShoot();
     this.camera.updateMatrixWorld();
     for (let i = 0; i < this.bots.length; i++) if (this.bots[i].alive) this.bots[i].mesh.updateMatrixWorld();
     const muzzlePos = new THREE.Vector3(0.26, -0.1, -0.9).applyMatrix4(this.camera.matrixWorld);
@@ -2704,14 +3078,32 @@ const Game = {
         const t = rayCylinderHit(origin, dir, bot.position, 0.72, 2.55, def.range);
         if (t !== null && t < closestBotDist) { closestBot = bot; closestBotDist = t; }
       }
+      if (Multiplayer.enabled) {
+        for (const [id, rp] of Multiplayer.remotePlayers) {
+          if (!rp.data || rp.data.team === this.player.team || !rp.data.alive) continue;
+          const rpos = rp.interpPos || new THREE.Vector3(rp.data.x, rp.data.y, rp.data.z);
+          const t = rayCylinderHit(origin, dir, rpos, 0.72, 2.55, def.range);
+          if (t !== null && t < closestBotDist) {
+            closestBot = { isRemote: true, remoteId: id, position: rpos, takeDamage: (dmg, src, hs) => {
+              if (Multiplayer.channel) {
+                Multiplayer.channel.send({
+                  type: 'broadcast', event: 'hit_remote',
+                  payload: { targetId: id, damage: dmg, headshot: hs, ox: origin.x, oy: origin.y, oz: origin.z, killerTeam: this.player.team, killerName: Multiplayer.nickname }
+                });
+              }
+            }};
+            closestBotDist = t;
+          }
+        }
+      }
       if (closestBot && closestBotDist < wallDist) {
         const hitPoint = origin.clone().add(dir.clone().multiplyScalar(closestBotDist));
         const headshot = hitPoint.y > closestBot.position.y + 1.65;
         let dmg = def.damage * (headshot ? 1.8 : 1) * (1 + this.damageBoost);
         if (Aux.oneShot) dmg *= 12;
-        const wasAlive = closestBot.alive;
+        const wasAlive = closestBot.alive !== false;
         closestBot.takeDamage(dmg, this.player, headshot);
-        if (wasAlive && !closestBot.alive) killedAny = true;
+        if (wasAlive && !closestBot.isRemote && !closestBot.alive) killedAny = true;
         this.particlePool.spawn(hitPoint, headshot ? 0xff3333 : 0xffaa00, headshot ? 5 : 2);
         this.spawnTracer(this.camera.position.clone().add(new THREE.Vector3(0, -0.1, 0)), hitPoint);
         hitAny = true;
@@ -2796,6 +3188,7 @@ const Game = {
     if (killer === this.player) { kName = 'ВЫ'; kCls = 'k-blue'; }
     else if (killer && killer.team === 'blue') { kName = 'Синий'; kCls = 'k-blue'; }
     else if (killer && killer.team === 'red') { kName = 'Красный'; kCls = 'k-red'; }
+    else if (killer && killer.nickname) { kName = killer.nickname; kCls = 'k-red'; }
     const vName = victim === this.player ? 'ВЫ' : (vTeam === 'blue' ? 'Синий' : 'Красный');
     const vCls = victim === this.player ? 'k-blue' : (vTeam === 'blue' ? 'k-blue' : 'k-red');
     entry.innerHTML = `<span class="${kCls}">${kName}</span> ⟶ <span class="${vCls}">${vName}</span>`;
@@ -2819,6 +3212,7 @@ const Game = {
     document.getElementById('endDeaths').textContent = this.stats.deaths;
     document.getElementById('endScore').textContent = this.mode === 'tdm' ? Math.floor(this.teamKills.blue) : Math.floor(this.scores.blue);
     updateMoneyDisplays();
+    if (Multiplayer.enabled) Multiplayer.leaveRoom();
   },
 
   updateHUD() {
@@ -2888,6 +3282,18 @@ const Game = {
       ctx.fillStyle = b.team === 'blue' ? '#2E86FF' : '#FF3B3B';
       ctx.fill();
     }
+    if (Multiplayer.enabled) {
+      for (const [id, rp] of Multiplayer.remotePlayers) {
+        if (!rp.data || !rp.data.alive) continue;
+        const pos = rp.interpPos || new THREE.Vector3(rp.data.x, rp.data.y, rp.data.z);
+        const bx = cx + pos.x * scale;
+        const by = cy + pos.z * scale;
+        ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2);
+        ctx.fillStyle = rp.data.team === 'blue' ? '#2E86FF' : '#FF3B3B';
+        ctx.fill();
+        ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
     if (this.player.alive) {
       const px = cx + this.player.position.x * scale;
       const py = cy + this.player.position.z * scale;
@@ -2920,7 +3326,6 @@ const BUY_ITEMS = [
   { id: 'frag', icon: '💥', name: 'ВЗРЫВ', desc: '+200 очков', price: 200 },
   { id: 'lifesteal', icon: '🩸', name: 'ВАМПИРИЗМ', desc: '+5 HP за килл', price: 120 }
 ];
-
 function buyGunInMatch(def) {
   if (Profile.unlockedGuns[def.id]) { Game.switchWeapon(def.slot); closeBuyMenu(); return; }
   if (Profile.money < def.price) { showToast('Не хватает $' + def.price); return; }
@@ -2933,7 +3338,6 @@ function buyGunInMatch(def) {
   updateMoneyDisplays();
   openBuyMenu();
 }
-
 function openBuyMenu() {
   if (Game.state !== 'playing') return;
   if (document.pointerLockElement) document.exitPointerLock();
@@ -3004,9 +3408,7 @@ function closeBuyMenu() {
   document.getElementById('buyScreen').classList.add('hidden');
   if (Game.state === 'playing' && !IS_TOUCH) renderer.domElement.requestPointerLock();
 }
-
 let casesReturnToInv = false;
-
 function openInventory(tab = 'guns') {
   document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
   const invBtn = document.getElementById('sbInv');
@@ -3018,7 +3420,6 @@ function openInventory(tab = 'guns') {
   document.getElementById('invTabGuns').classList.toggle('active', tab === 'guns');
   document.getElementById('invTabKnives').classList.toggle('active', tab === 'knives');
   document.getElementById('invTabSkins').classList.toggle('active', tab === 'skins');
-
   if (tab === 'guns') {
     document.getElementById('invHint').textContent = 'Стартовый пистолет выдан. Остальное оружие покупается здесь и сохраняется навсегда.';
     WEAPONS.filter(w => w.kind === 'gun').forEach(def => {
@@ -3142,7 +3543,6 @@ function openInventory(tab = 'guns') {
   }
   showScreen('inventoryScreen');
 }
-
 function caseDropSummary(c) {
   return c.drops.map(d => {
     if (d.type === 'knife') {
@@ -3156,7 +3556,6 @@ function caseDropSummary(c) {
     return `💵 $${d.amount}`;
   }).join('<br>');
 }
-
 function openCasesScreen() {
   document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
   const casesBtn = document.getElementById('sbCases');
@@ -3169,18 +3568,17 @@ function openCasesScreen() {
     const card = document.createElement('div');
     card.className = 'case-card';
     card.innerHTML = `
-      <div class="case-icon" style="background:${c.color}">${c.emoji}</div>
-      <div class="case-name">${c.name}</div>
-      <div class="case-drops">${caseDropSummary(c)}</div>
-      <div class="case-price">$${c.price}</div>
-      <button class="btn primary">ОТКРЫТЬ</button>
-    `;
+<div class="case-icon" style="background:${c.color}">${c.emoji}</div>
+<div class="case-name">${c.name}</div>
+<div class="case-drops">${caseDropSummary(c)}</div>
+<div class="case-price">$${c.price}</div>
+<button class="btn primary">ОТКРЫТЬ</button>
+`;
     card.querySelector('button').onclick = () => openCase(c);
     grid.appendChild(card);
   });
   showScreen('casesScreen');
 }
-
 function makeRouletteItem(drop) {
   const div = document.createElement('div');
   let icon, name, rarity;
@@ -3197,9 +3595,7 @@ function makeRouletteItem(drop) {
   div.innerHTML = `<div class="ri-icon">${icon}</div><div class="ri-name">${name}</div>`;
   return div;
 }
-
 let caseRollTimeout = null;
-
 function openCase(caseObj) {
   if (Profile.money < caseObj.price) { showToast('Не хватает денег: нужно $' + caseObj.price); return; }
   Profile.addMoney(-caseObj.price);
@@ -3242,7 +3638,6 @@ function openCase(caseObj) {
   clearTimeout(caseRollTimeout);
   caseRollTimeout = setTimeout(() => { resolveCaseDrop(winner, caseObj); }, 4450);
 }
-
 function resolveCaseDrop(drop, caseObj) {
   const body = document.getElementById('caseResultBody');
   let html = '';
@@ -3255,20 +3650,20 @@ function resolveCaseDrop(drop, caseObj) {
       Profile.save();
       Game.rebuildMenuKnife();
       html = `<div class="case-drop new">
-        <div class="cd-ico">${kd.icon}</div>
-        <div class="cd-name">${kd.name}</div>
-        <div class="cd-stat">НОВЫЙ НОЖ РАЗБЛОКИРОВАН!</div>
-        <div class="cd-stat">${kd.desc}</div>
-      </div>`;
+<div class="cd-ico">${kd.icon}</div>
+<div class="cd-name">${kd.name}</div>
+<div class="cd-stat">НОВЫЙ НОЖ РАЗБЛОКИРОВАН!</div>
+<div class="cd-stat">${kd.desc}</div>
+</div>`;
       Sound.playKill();
     } else {
       const refund = Math.floor(caseObj.price * 0.4);
       Profile.addMoney(refund);
       html = `<div class="case-drop duplicate">
-        <div class="cd-ico">${kd.icon}</div>
-        <div class="cd-name">${kd.name}</div>
-        <div class="cd-stat">Уже есть. Возврат $${refund}</div>
-      </div>`;
+<div class="cd-ico">${kd.icon}</div>
+<div class="cd-name">${kd.name}</div>
+<div class="cd-stat">Уже есть. Возврат $${refund}</div>
+</div>`;
     }
   } else if (drop.type === 'skin') {
     const s = SKINS[drop.id];
@@ -3277,33 +3672,32 @@ function resolveCaseDrop(drop, caseObj) {
       Profile.unlockedSkins.push(drop.id);
       Profile.save();
       html = `<div class="case-drop new">
-        <div class="cd-ico">🎨</div>
-        <div class="cd-name">${s.name}</div>
-        <div class="cd-stat">НОВЫЙ СКИН РАЗБЛОКИРОВАН!</div>
-        <div class="cd-stat">${s.sub}</div>
-      </div>`;
+<div class="cd-ico">🎨</div>
+<div class="cd-name">${s.name}</div>
+<div class="cd-stat">НОВЫЙ СКИН РАЗБЛОКИРОВАН!</div>
+<div class="cd-stat">${s.sub}</div>
+</div>`;
       Sound.playKill();
     } else {
       const refund = Math.floor(caseObj.price * 0.3);
       Profile.addMoney(refund);
       html = `<div class="case-drop duplicate">
-        <div class="cd-ico">🎨</div>
-        <div class="cd-name">${s.name}</div>
-        <div class="cd-stat">Уже есть. Возврат $${refund}</div>
-      </div>`;
+<div class="cd-ico">🎨</div>
+<div class="cd-name">${s.name}</div>
+<div class="cd-stat">Уже есть. Возврат $${refund}</div>
+</div>`;
     }
   } else {
     Profile.addMoney(drop.amount);
     html = `<div class="case-drop new">
-      <div class="cd-ico">💵</div>
-      <div class="cd-name">+$${drop.amount}</div>
-      <div class="cd-stat">Деньги зачислены на баланс</div>
-    </div>`;
+<div class="cd-ico">💵</div>
+<div class="cd-name">+$${drop.amount}</div>
+<div class="cd-stat">Деньги зачислены на баланс</div>
+</div>`;
   }
   body.innerHTML = html;
   updateMoneyDisplays();
 }
-
 const PROMO_CODES = {
   'elybylow': () => { Profile.cheatUnlocked = true; Profile.save(); showToast('Панель разблокирована: нажми Insert'); },
   'money1000': () => { Profile.addMoney(1000); showToast('+$1000'); },
@@ -3311,7 +3705,6 @@ const PROMO_CODES = {
   'knivesall': () => { Object.keys(Profile.unlockedKnives).forEach(k => Profile.unlockedKnives[k] = true); Profile.save(); showToast('Все ножи открыты'); },
   'gunsall': () => { Object.keys(Profile.unlockedGuns).forEach(k => Profile.unlockedGuns[k] = true); Profile.save(); showToast('Всё оружие открыто'); }
 };
-
 function openPromoModal() {
   document.getElementById('promoInput').value = '';
   document.getElementById('promoModal').classList.remove('hidden');
@@ -3330,12 +3723,10 @@ function applyPromoCode() {
   closePromoModal();
   updateMoneyDisplays();
 }
-
 const MODES = [
   { id: 'tdm', icon: '⚔️', name: 'КОМАНДНЫЙ БОЙ', desc: 'Уничтожай врагов. Первая команда на 30 убийств побеждает.' },
   { id: 'domination', icon: '🚩', name: 'ЗАХВАТ ТОЧЕК', desc: 'Захватывай PLANT A, P и B. Первая команда на 400 очков побеждает.' }
 ];
-
 function openModeScreen() {
   hideAllScreens(); hideModal();
   const grid = document.getElementById('modeGrid');
@@ -3353,7 +3744,6 @@ function openModeScreen() {
   });
   document.getElementById('modeScreen').classList.remove('hidden');
 }
-
 function initSecretPanel() {
   document.getElementById('spClose').onclick = () => toggleSecretPanel(false);
   const skinsWrap = document.getElementById('spSkins');
@@ -3424,7 +3814,6 @@ function initSecretPanel() {
   document.getElementById('spTpP').onclick = () => tp(0, 0);
   document.getElementById('spTpB').onclick = () => tp(4, 24);
 }
-
 function toggleSecretPanel(force) {
   const panel = document.getElementById('secretPanel');
   const isHidden = panel.classList.contains('hidden');
@@ -3440,7 +3829,6 @@ function toggleSecretPanel(force) {
     }
   }
 }
-
 function showModal(title, html) {
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalBody').innerHTML = html;
@@ -3471,46 +3859,117 @@ function showLobby() {
   document.getElementById('sbPlay').classList.add('active');
   updateMoneyDisplays();
 }
-
 function openThemeModal() {
   hideAllScreens();
   let html = '<div class="theme-grid">';
   THEMES.forEach(t => {
     html += `<div class="theme-card ${t.id === Settings.theme ? 'selected' : ''}" onclick="window.__setTheme('${t.id}')">
-      <div class="theme-swatch" style="background:${t.swatch}"></div>
-      <div class="theme-name">${t.name}</div>
-    </div>`;
+<div class="theme-swatch" style="background:${t.swatch}"></div>
+<div class="theme-name">${t.name}</div>
+</div>`;
   });
   html += '</div>';
   showModal('НАСТРОЙКИ ТЕМЫ', html);
 }
 window.__setTheme = (id) => { applyTheme(id); openThemeModal(); };
 
+function openMpModal() {
+  hideAllScreens(); hideModal();
+  document.getElementById('mpModal').classList.remove('hidden');
+  document.getElementById('mpCreatePanel').classList.remove('hidden');
+  document.getElementById('mpJoinPanel').classList.add('hidden');
+  document.getElementById('mpRoomPanel').classList.add('hidden');
+  document.getElementById('mpTabCreate').classList.add('active');
+  document.getElementById('mpTabJoin').classList.remove('active');
+  if (!supabase) {
+    showToast('⚠️ Supabase не настроен. Добавьте URL и KEY в код.');
+  }
+}
+function closeMpModal() {
+  document.getElementById('mpModal').classList.add('hidden');
+}
+async function mpCreateRoom() {
+  const nick = document.getElementById('mpNickname').value.trim() || 'Player';
+  const mode = document.getElementById('mpMode').value;
+  document.getElementById('mpCreateBtn').disabled = true;
+  document.getElementById('mpCreateBtn').textContent = 'СОЗДАНИЕ...';
+  const ok = await Multiplayer.createRoom(nick, mode);
+  document.getElementById('mpCreateBtn').disabled = false;
+  document.getElementById('mpCreateBtn').textContent = 'СОЗДАТЬ КОМНАТУ';
+  if (ok) {
+    document.getElementById('mpCreatePanel').classList.add('hidden');
+    document.getElementById('mpRoomPanel').classList.remove('hidden');
+    document.getElementById('mpRoomCode').textContent = Multiplayer.roomCode;
+    document.getElementById('mpRoomStatus').textContent = 'Комната создана. Ожидание игроков...';
+    document.getElementById('mpRoomStatus').className = 'mp-status ok';
+    Multiplayer.updatePlayersList();
+    Multiplayer._listInterval = setInterval(() => Multiplayer.updatePlayersList(), 2000);
+  }
+}
+async function mpJoinRoom() {
+  const code = document.getElementById('mpJoinCode').value.trim().toUpperCase();
+  const nick = document.getElementById('mpJoinNick').value.trim() || 'Player';
+  if (code.length !== 6) { showToast('Код должен быть 6 символов'); return; }
+  document.getElementById('mpJoinBtn').disabled = true;
+  document.getElementById('mpJoinBtn').textContent = 'ПОДКЛЮЧЕНИЕ...';
+  const ok = await Multiplayer.joinRoom(code, nick);
+  document.getElementById('mpJoinBtn').disabled = false;
+  document.getElementById('mpJoinBtn').textContent = 'ВОЙТИ';
+  if (ok) {
+    document.getElementById('mpJoinPanel').classList.add('hidden');
+    document.getElementById('mpRoomPanel').classList.remove('hidden');
+    document.getElementById('mpRoomCode').textContent = Multiplayer.roomCode;
+    document.getElementById('mpRoomStatus').textContent = 'Подключено. Ожидание старта от хоста...';
+    document.getElementById('mpRoomStatus').className = 'mp-status ok';
+    document.getElementById('mpStartBtn').style.display = 'none';
+    Multiplayer.updatePlayersList();
+    Multiplayer._listInterval = setInterval(() => Multiplayer.updatePlayersList(), 2000);
+  }
+}
+async function mpLeaveRoom() {
+  if (Multiplayer._listInterval) {
+    clearInterval(Multiplayer._listInterval);
+    Multiplayer._listInterval = null;
+  }
+  await Multiplayer.leaveRoom();
+  document.getElementById('mpRoomPanel').classList.add('hidden');
+  document.getElementById('mpCreatePanel').classList.remove('hidden');
+  document.getElementById('mpStartBtn').style.display = '';
+  showToast('Вы вышли из комнаты');
+}
+function mpSwitchTab(tab) {
+  document.getElementById('mpTabCreate').classList.toggle('active', tab === 'create');
+  document.getElementById('mpTabJoin').classList.toggle('active', tab === 'join');
+  document.getElementById('mpCreatePanel').classList.toggle('hidden', tab !== 'create');
+  document.getElementById('mpJoinPanel').classList.toggle('hidden', tab !== 'join');
+  document.getElementById('mpRoomPanel').classList.add('hidden');
+}
+
 function initUI() {
   applyTheme(Settings.theme);
   updateMoneyDisplays();
-
   document.getElementById('sbLogo').onclick = () => showLobby();
   document.getElementById('sbPlay').onclick = () => showLobby();
-
+  document.getElementById('sbMultiplayer').onclick = () => {
+    document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sbMultiplayer').classList.add('active');
+    openMpModal();
+  };
   document.getElementById('sbCases').onclick = () => { casesReturnToInv = false; openCasesScreen(); };
   document.getElementById('btnCasesBack').onclick = () => {
     if (casesReturnToInv) { casesReturnToInv = false; openInventory('knives'); }
     else showLobby();
   };
-
   document.getElementById('sbInv').onclick = () => openInventory('guns');
   document.getElementById('btnInvBack').onclick = () => showLobby();
   document.getElementById('invTabGuns').onclick = () => openInventory('guns');
   document.getElementById('invTabKnives').onclick = () => openInventory('knives');
   document.getElementById('invTabSkins').onclick = () => openInventory('skins');
-
   document.getElementById('sbTheme').onclick = () => {
     document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('sbTheme').classList.add('active');
     openThemeModal();
   };
-
   document.getElementById('sbSettings').onclick = () => {
     document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('sbSettings').classList.add('active');
@@ -3545,7 +4004,6 @@ function initUI() {
     Settings.quality = e.target.value; Settings.save();
     if (renderer) { renderer.shadowMap.enabled = Settings.quality !== 'low' && !IS_TOUCH; renderer.shadowMap.needsUpdate = true; }
   };
-
   document.getElementById('sbControls').onclick = () => {
     document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('sbControls').classList.add('active');
@@ -3555,16 +4013,14 @@ function initUI() {
     showScreen('controlsScreen');
   };
   document.getElementById('btnControlsBack').onclick = () => showLobby();
-
   document.getElementById('sbChat').onclick = () => {
     hideAllScreens();
     showModal('ЧАТ КОМАНДЫ', `
-      <p><span style="color:#2E86FF;font-weight:800">[NCORE] FRZ:</span> Идём на PLANT A!</p>
-      <p><span style="color:#2E86FF;font-weight:800">Синий агент 1:</span> Прикрываю центр P.</p>
-      <p><span style="color:#FF3B3B;font-weight:800">Красный агент:</span> Захватываем PLANT B!</p>
-    `);
+<p><span style="color:#2E86FF;font-weight:800">[NCORE] FRZ:</span> Идём на PLANT A!</p>
+<p><span style="color:#2E86FF;font-weight:800">Синий агент 1:</span> Прикрываю центр P.</p>
+<p><span style="color:#FF3B3B;font-weight:800">Красный агент:</span> Захватываем PLANT B!</p>
+`);
   };
-
   document.getElementById('plusMoney').onclick = (e) => { e.stopPropagation(); openPromoModal(); };
   document.getElementById('plusCoin').onclick = (e) => { e.stopPropagation(); openPromoModal(); };
   document.getElementById('curMoneyBox').onclick = () => openPromoModal();
@@ -3572,40 +4028,35 @@ function initUI() {
   document.getElementById('btnPromoApply').onclick = () => applyPromoCode();
   document.getElementById('btnPromoClose').onclick = () => closePromoModal();
   document.getElementById('promoInput').addEventListener('keydown', e => { if (e.key === 'Enter') applyPromoCode(); });
-
   document.getElementById('btnMarketplace').onclick = () => { hideAllScreens(); openCasesScreen(); };
   document.getElementById('btnEvents').onclick = () => {
     hideAllScreens();
     showModal('СОБЫТИЯ', `
-      <p><b>BREAKOUT — Новый сезон!</b></p>
-      <p>Кейсы 📦 — ножи, скины, деньги. Оружие — в инвентаре 🎒 и в закупе (B).</p>
-      <p>Промокоды — кнопка + на валюте. На телефоне управление тач-джойстиком и кнопками.</p>
-    `);
+<p><b>BREAKOUT — Новый сезон!</b></p>
+<p>Кейсы 📦 — ножи, скины, деньги. Оружие — в инвентаре 🎒 и в закупе (B).</p>
+<p>Промокоды — кнопка + на валюте. На телефоне управление тач-джойстиком и кнопками.</p>
+`);
   };
   document.getElementById('btnPass').onclick = () => {
     hideAllScreens();
     showModal('COMMANDER PASS', `
-      <p>Уровень пропуска: <b>73 / 100</b></p>
-      <p>Убийства: <b>${Profile.kills}</b> · Смерти: <b>${Profile.totalDeaths}</b></p>
-      <p>Баланс: <b>$${Math.floor(Profile.money)}</b></p>
-    `);
+<p>Уровень пропуска: <b>73 / 100</b></p>
+<p>Убийства: <b>${Profile.kills}</b> · Смерти: <b>${Profile.totalDeaths}</b></p>
+<p>Баланс: <b>$${Math.floor(Profile.money)}</b></p>
+`);
   };
   document.getElementById('btnShop').onclick = () => { hideAllScreens(); openInventory('skins'); };
-
   document.getElementById('btnModalClose').onclick = () => { hideModal(); showLobby(); };
-
   document.getElementById('modeHint').onclick = () => openModeScreen();
   document.getElementById('btnModeClose').onclick = () => {
     document.getElementById('modeScreen').classList.add('hidden');
     showLobby();
   };
-
   document.getElementById('btnCaseResultClose').onclick = () => {
     document.getElementById('caseResultModal').classList.add('hidden');
     if (casesReturnToInv) openInventory('knives');
     else openCasesScreen();
   };
-
   document.getElementById('lobbyPlayBtn').onclick = () => {
     Sound.init();
     hideAllScreens();
@@ -3625,24 +4076,32 @@ function initUI() {
       document.getElementById('loadingText').textContent = msgs[Math.min(3, Math.floor(progress / 28))];
     }, 70);
   };
-
+  document.getElementById('lobbyMpBtn').onclick = () => {
+    document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sbMultiplayer').classList.add('active');
+    openMpModal();
+  };
   document.getElementById('btnBuyClose').onclick = () => closeBuyMenu();
   document.getElementById('btnEndMenu').onclick = () => {
     document.getElementById('endScreen').classList.add('hidden');
     showLobby();
   };
-
+  document.getElementById('mpTabCreate').onclick = () => mpSwitchTab('create');
+  document.getElementById('mpTabJoin').onclick = () => mpSwitchTab('join');
+  document.getElementById('mpCreateBtn').onclick = () => mpCreateRoom();
+  document.getElementById('mpJoinBtn').onclick = () => mpJoinRoom();
+  document.getElementById('mpStartBtn').onclick = () => Multiplayer.startMatch();
+  document.getElementById('mpLeaveBtn').onclick = () => mpLeaveRoom();
+  document.getElementById('mpCloseBtn').onclick = () => closeMpModal();
   initSecretPanel();
   if (IS_TOUCH) initTouchControls();
 }
 
-// ============ ТАЧ-УПРАВЛЕНИЕ ============
 function initTouchControls() {
   const joyBase = document.getElementById('joyBase');
   const joyStick = document.getElementById('joyStick');
   const R = 40;
-  let joyId = null, joyCX = 0, joyCY = 0, joyDX = 0, joyDY = 0;
-
+  let joyId = null, joyCX = 0, joyCY = 0;
   function setMove(dx, dy) {
     keys['w'] = dy < -0.35;
     keys['s'] = dy > 0.35;
@@ -3650,7 +4109,6 @@ function initTouchControls() {
     keys['d'] = dx > 0.35;
     keys['shift'] = (dx * dx + dy * dy) > 0.9;
   }
-
   joyBase.addEventListener('touchstart', e => {
     e.preventDefault();
     for (const t of e.changedTouches) {
@@ -3664,7 +4122,6 @@ function initTouchControls() {
       }
     }
   }, { passive: false });
-
   function onMove(x, y) {
     let dx = (x - joyCX) / R;
     let dy = (y - joyCY) / R;
@@ -3673,7 +4130,6 @@ function initTouchControls() {
     joyStick.style.transform = `translate(${dx * R}px, ${dy * R}px)`;
     setMove(dx, dy);
   }
-
   window.addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
       if (t.identifier === joyId) {
@@ -3682,7 +4138,6 @@ function initTouchControls() {
       }
     }
   }, { passive: false });
-
   function joyEnd(e) {
     for (const t of e.changedTouches) {
       if (t.identifier === joyId) {
@@ -3695,8 +4150,6 @@ function initTouchControls() {
   }
   window.addEventListener('touchend', joyEnd);
   window.addEventListener('touchcancel', joyEnd);
-
-  // Обзор (свайп по экрану)
   let lookId = null, lastX = 0, lastY = 0;
   const lookSense = 0.0045;
   renderer.domElement.addEventListener('touchstart', e => {
@@ -3707,7 +4160,6 @@ function initTouchControls() {
       }
     }
   }, { passive: true });
-
   renderer.domElement.addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
       if (t.identifier === lookId) {
@@ -3723,7 +4175,6 @@ function initTouchControls() {
       }
     }
   }, { passive: true });
-
   function lookEnd(e) {
     for (const t of e.changedTouches) {
       if (t.identifier === lookId) lookId = null;
@@ -3731,8 +4182,6 @@ function initTouchControls() {
   }
   renderer.domElement.addEventListener('touchend', lookEnd);
   renderer.domElement.addEventListener('touchcancel', lookEnd);
-
-  // Кнопки
   function bindHold(id, onDown, onUp) {
     const el = document.getElementById(id);
     el.addEventListener('touchstart', e => {
@@ -3763,37 +4212,27 @@ function initTouchControls() {
       el.classList.remove('pressed');
     }, { passive: false });
   }
-
   bindHold('tbFire', () => {
     if (Game.state !== 'playing') return;
     shootHeld = true;
     Game.shoot();
   }, () => { shootHeld = false; });
-
   bindHold('tbADS', () => { adsHeld = true; }, () => { adsHeld = false; });
-
   bindTap('tbJump', () => { if (Game.state === 'playing') jumpBuffer = 0.22; });
-
   bindHold('tbCrouch', () => { keys['c'] = true; }, () => { keys['c'] = false; });
-
   bindTap('tbReload', () => { if (Game.state === 'playing') Game.reload(); });
-
   bindTap('tbWeapon', () => { if (Game.state === 'playing') Game.nextWeapon(); });
-
   bindTap('tbBuy', () => {
     if (Game.state !== 'playing') return;
     if (document.getElementById('buyScreen').classList.contains('hidden')) openBuyMenu();
     else closeBuyMenu();
   });
-
-  // Запрет контекстного меню и зума на тач-устройствах
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
 }
 
 function setupInput() {
   const canvas = renderer.domElement;
-
   if (!IS_TOUCH) {
     canvas.addEventListener('click', () => {
       if (Game.state === 'playing' && !pointerLocked &&
@@ -3836,7 +4275,6 @@ function setupInput() {
     });
     document.addEventListener('contextmenu', e => e.preventDefault());
   }
-
   document.addEventListener('keydown', e => {
     if (e.code === 'Insert') {
       e.preventDefault();
@@ -3895,6 +4333,13 @@ function showScoreboard() {
   for (const b of Game.bots) {
     if (b.team === 'blue') html += `<tr><td class="team-blue">Синие</td><td>Агент ${bIdx++}</td><td>${b.kills}</td><td>${b.deaths}</td></tr>`;
   }
+  if (Multiplayer.enabled) {
+    for (const [id, rp] of Multiplayer.remotePlayers) {
+      if (!rp.data) continue;
+      const teamCls = rp.data.team === 'blue' ? 'team-blue' : 'team-red';
+      html += `<tr><td class="${teamCls}">${rp.data.team === 'blue' ? 'Синие' : 'Красные'}</td><td>${Multiplayer.escapeHtml(rp.data.nickname || 'Player')}</td><td>—</td><td>—</td></tr>`;
+    }
+  }
   let rIdx = 1;
   for (const b of Game.bots) {
     if (b.team === 'red') html += `<tr><td class="team-red">Красные</td><td>Агент ${rIdx++}</td><td>${b.kills}</td><td>${b.deaths}</td></tr>`;
@@ -3938,6 +4383,10 @@ window.addEventListener('resize', () => {
     if (Game.camera) { Game.camera.aspect = window.innerWidth / window.innerHeight; Game.camera.updateProjectionMatrix(); }
     if (menuCamera) { menuCamera.aspect = window.innerWidth / window.innerHeight; menuCamera.updateProjectionMatrix(); }
   }
+});
+
+window.addEventListener('beforeunload', () => {
+  if (Multiplayer.enabled) Multiplayer.leaveRoom();
 });
 
 Game.init();
